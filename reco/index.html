@@ -740,7 +740,7 @@ function setRoomAlbum(album){
  $('roomCoverImage').classList.toggle('hidden',!album.image);
  $('roomCoverPlaceholder').classList.toggle('hidden',!!album.image);
 }
-function startRoomPlaybackReconciliation(){if(roomPlaybackReconcileTimer)return;roomPlaybackReconcileTimer=setInterval(async()=>{if(!player||albumSwitchPending)return;try{const state=await player.getCurrentState();if(!state)return;const track=state.track_window?.current_track;if(!track)return;const playing=!state.paused;const albumId=String(track.album?.id||'');if(roomPlaying!==playing||(playing&&albumId&&playingAlbumId!==albumId)){syncRoomPlayer(state.paused,track);return}const active=roomIsLocal()?!!(roomAudio&&!roomAudio.paused&&!roomAudio.ended):playing;if(document.body.classList.contains('room-music-playing')!==active)roomApplyPlayback()}catch{}},1500)}
+function startRoomPlaybackReconciliation(){if(roomPlaybackReconcileTimer)return;roomPlaybackReconcileTimer=setInterval(async()=>{if(!player||roomAudioBusy||albumSwitchPending)return;try{const state=await player.getCurrentState();if(!state)return;const track=state.track_window?.current_track;if(!track)return;const playing=!state.paused;const albumId=String(track.album?.id||'');if(roomPlaying!==playing||(playing&&albumId&&playingAlbumId!==albumId)){syncRoomPlayer(state.paused,track);return}const active=roomIsLocal()?!!(roomAudio&&!roomAudio.paused&&!roomAudio.ended):playing;if(document.body.classList.contains('room-music-playing')!==active)roomApplyPlayback()}catch{}},1500)}
 function syncRoomPlayer(paused,track){
  if(albumSwitchPending){
   const requested=albumSwitchPending;
@@ -1030,8 +1030,11 @@ async function roomToggleTurntable(){
  try{
   const live=await readRoomSpotifyState();
   const liveAlbumId=live?.albumId||playingAlbumId;
-  const sameAlbum=liveAlbumId===roomAlbum.id;
-  const isPlaying=live?!live.paused:(sameAlbum&&roomPlaying);
+  // Trust the room's last confirmed play state for the album shown on its cover.
+  // A stale Spotify track response must never turn a pause tap into a restart.
+  const selectedAlreadyPlaying=roomPlaying&&playingAlbumId===roomAlbum.id;
+  const sameAlbum=liveAlbumId===roomAlbum.id||selectedAlreadyPlaying;
+  const isPlaying=selectedAlreadyPlaying||!!(live&&live.albumId===roomAlbum.id&&!live.paused);
   if(sameAlbum){
    playingAlbumId=roomAlbum.id;
    if(isPlaying){
