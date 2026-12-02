@@ -747,7 +747,7 @@ function syncRoomPlayer(paused,track){
   else{clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');roomApplyPlayback('Spotify bekreftet ikke avspillingen. Trykk spill av igjen.');return;}
  }
  ambientSpotifyPlaying=!paused;ambientApply();
- roomPlaying=!paused;document.body.classList.toggle('music-paused',paused);document.body.classList.toggle('room-music-playing',!paused);if($('immersiveTurntable')){$('immersiveTurntable').classList.toggle('is-playing',!paused);$('turntableLabel').textContent=paused?'▶ Spill plate':'Ⅱ Pause';}$('immersiveCoverToggle').setAttribute('aria-label',paused?'Spill av':'Pause');renderDeck();$('roomPlay').textContent=roomPlaying&&playingAlbumId===roomAlbum?.id?'Ⅱ':'▶';
+ roomPlaying=!paused;document.body.classList.toggle('music-paused',paused);if($('immersiveTurntable')){$('immersiveTurntable').classList.toggle('is-playing',!paused);$('turntableLabel').textContent=paused?'▶ Spill plate':'Ⅱ Pause';}$('immersiveCoverToggle').setAttribute('aria-label',paused?'Spill av':'Pause');renderDeck();$('roomPlay').textContent=roomPlaying&&playingAlbumId===roomAlbum?.id?'Ⅱ':'▶';
  $('roomToggle').textContent=paused?'▶':'Ⅱ';
  $('roomToggle').disabled=false;$('roomPrevious').disabled=false;$('roomNext').disabled=false;
  if(track){if(!albumSwitchPending||track.album?.id===albumSwitchPending)playingAlbumId=track.album?.id||playingAlbumId;$('roomNow').textContent=track.name+' · '+track.artists.map(a=>a.name).join(', ')}if(typeof roomApplyPlayback==='function')roomApplyPlayback();
@@ -937,8 +937,8 @@ async function roomLocalStep(direction){const i=roomLocalTracks.findIndex(a=>a.i
 
 function roomApplyPlayback(note){
  const localSelected=roomIsLocal(),localPlaying=localSelected&&roomAudio&&!roomAudio.paused&&!roomAudio.ended;
- const spotifySelected=!localSelected&&!!roomAlbum&&playingAlbumId===roomAlbum.id&&roomPlaying;
- const active=!!(localPlaying||spotifySelected);
+ const spotifyPlaying=!localSelected&&roomPlaying;
+ const active=!!(localPlaying||spotifyPlaying);
  $('immersiveTurntable').classList.toggle('is-playing',active);
  document.body.classList.toggle('room-music-playing',active);
  $('turntableLabel').textContent=roomAudioBusy?'…':active?'Ⅱ Pause':roomAlbum?'▶ Spill plate':'▦ Velg plate';
