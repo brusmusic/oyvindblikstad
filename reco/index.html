@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14232a">
+<title>ReCo – Record Collection</title><meta name="application-name" content="ReCo"><meta name="description" content="ReCo: Record Collection. Collect your favourite records and play them.">
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#13232a;color:#f1f7f4}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#284b4c 0,transparent 55%),#13232a;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:13px 17px;font-weight:700;background:#b7e5bd;color:#142b20}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#31494d;color:#fff;border:1px solid #4c6568}.shell{max-width:920px;margin:auto;padding:22px 18px 125px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:40px}.brand{font-size:32px;font-weight:850;letter-spacing:-1.6px}.brand span{color:#b7e5bd}.eyebrow{color:#b7e5bd;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:750}h1{font-size:clamp(32px,6vw,52px);letter-spacing:-1.5px;line-height:1.1;margin:13px 0}h2{font-size:21px;margin:0 0 16px}h3{margin:22px 0 8px}p{color:#b7cac8;line-height:1.5}.small{color:#a7bfbc;font-size:13px}.panel{background:#1c3036;border:1px solid #365258;border-radius:23px;padding:23px;margin:19px 0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}label{display:block;font-size:13px;color:#b7cac8;margin:0 0 8px}input,select{background:#102329;color:#fff;border:1px solid #506d70;border-radius:13px;padding:14px 15px;width:100%;outline:none}input:focus,select:focus{border-color:#b7e5bd}.hidden{display:none!important}.results{display:grid;gap:9px;margin-top:15px}.track{display:flex;align-items:center;gap:12px;background:#294149;border:1px solid #3c575d;border-radius:14px;padding:9px}.track img{width:54px;height:54px;border-radius:9px;object-fit:cover;background:#435d61}.track .info{flex:1;min-width:0}.track strong,.track small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track small{color:#a7bfbc;margin-top:4px}.track button{padding:10px 13px}.notice{border-left:3px solid #b7e5bd;padding:10px 13px;background:#244044;border-radius:6px;font-size:13px;color:#d1e3df}.status{min-height:20px;color:#c0dfc9;font-size:13px}.player{position:fixed;bottom:0;left:0;right:0;background:#182d33;border-top:1px solid #466269;padding:13px 18px;z-index:4}.player-inner{max-width:920px;margin:auto;display:flex;align-items:center;gap:14px}.player-text{flex:1;min-width:0}.player-text strong,.player-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-text small{color:#a7bfbc;margin-top:4px}.circle{border-radius:50%;width:47px;height:47px;padding:0;font-size:20px}footer{margin:26px 0;color:#94aeac;font-size:12px}@media(max-width:600px){header{margin-bottom:22px}.panel{padding:18px}.track button{font-size:13px}}
+
+.track button.busy{background:#668b86;color:#fff}.track button.active{background:#d5f1a8}.track button:focus-visible,.circle:focus-visible{outline:3px solid white;outline-offset:2px}
+.suggestions{display:grid;gap:10px}.suggestion-card{display:flex;gap:12px;align-items:center;background:#294149;border:1px solid #3c575d;border-radius:15px;padding:12px}.suggestion-card img{width:68px;height:68px;object-fit:cover;border-radius:10px}.suggestion-card .info{flex:1;min-width:0}.suggestion-card strong,.suggestion-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suggestion-card small{color:#a7bfbc;margin-top:5px}.feedback{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.feedback button{flex:1}.recommend-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.recommend-nav span{font-size:13px;color:#b7cac8}.live-status{color:#b7e5bd;font-size:12px;margin-top:5px;min-height:16px}.spinner{display:inline-block;width:13px;height:13px;border:2px solid #bed9d2;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ReCo Personal v2 */
+.personal-hero{padding:12px 0 8px}.personal-hero h1{margin:8px 0}.personal-tabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px 0 18px;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.personal-tabs button{white-space:nowrap;flex:0 0 auto;background:#294149;color:#e5f2ee}.personal-tabs button.active{background:#b7e5bd;color:#142b20}.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:18px 12px}.album-card{background:none;border:0;color:#fff;text-align:left;padding:0;min-width:0}.album-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;box-shadow:0 7px 20px #0005;background:#355058}.album-card strong,.album-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}.album-card small{color:#a7bfbc;font-weight:400;font-size:12px}.album-card:focus-visible{outline:3px solid #b7e5bd}.personal-controls{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.personal-controls select{max-width:200px}.album-detail{display:flex;gap:20px;flex-wrap:wrap}.album-detail>img{width:min(260px,100%);aspect-ratio:1;object-fit:cover;border-radius:9px}.album-detail-info{flex:1;min-width:200px}.album-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.album-actions button{padding:10px 13px}.room-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:100px;background:#294149;margin:4px}.room-chip input{width:auto}.personal-message{color:#b7e5bd;min-height:22px}.personal-panel{margin-top:12px}@media(max-width:600px){.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-tabs button{padding:10px 12px}.album-detail>img{width:180px}}
+.album-tracklist{margin-top:22px;border-top:1px solid #456269;padding-top:18px}.album-tracklist h3{margin:0 0 12px}.album-track{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#f1f7f4;border-radius:9px;padding:11px 9px;font-weight:500;border-bottom:1px solid #304b50}.album-track:hover,.album-track:focus-visible{background:#294149}.album-track .number{width:28px;text-align:right;color:#a7bfbc;flex-shrink:0}.album-track .song-name{flex:1}.album-track .duration{color:#a7bfbc;font-size:12px}.disc-heading{color:#b7e5bd;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:15px 0 5px}.player .transport{display:flex;align-items:center;gap:7px}.player .transport button{flex-shrink:0}.player .transport .skip{background:#31494d;color:#fff;border:1px solid #4c6568;width:39px;height:39px;border-radius:50%;padding:0;font-size:18px}@media(max-width:600px){.player-inner{gap:8px}.player .transport{gap:4px}.player .transport .skip{width:34px;height:34px}}
+/* ReCo listening room */
+.listening-room{margin:18px 0 24px;padding:19px 14px 23px;border:1px solid #56635a;border-radius:22px;background:radial-gradient(ellipse at 50% 0,#4d5345 0,#24353a 70%);overflow:hidden}
+.listening-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.listening-top h2{margin:0}.deck-switch{display:flex;gap:5px;background:#13262b;border-radius:12px;padding:4px}.deck-switch button{padding:8px 12px;background:transparent;color:#d1e0d8;font-size:13px}.deck-switch button.active{background:#b7e5bd;color:#183126}
+.record-display{max-width:370px;margin:auto;text-align:center;cursor:pointer;border:0;background:none;color:inherit;display:block;width:100%;padding:0}.record-display img{display:block;width:min(52vw,215px);aspect-ratio:1;object-fit:cover;margin:0 auto;box-shadow:0 9px 21px #0008;border:4px solid #ded5bd;background:#374a4c}.record-display .record-placeholder{width:min(52vw,215px);aspect-ratio:1;background:#31484b;border:4px solid #b4a993;display:grid;place-items:center;margin:auto;font-size:50px}.display-shelf{height:13px;max-width:330px;margin:0 auto 19px;border-radius:4px;background:linear-gradient(#bd9267,#6f4930 50%,#36281f);box-shadow:0 8px 13px #0007}.record-caption{font-size:13px;color:#c8d8cf;margin:10px auto 4px;max-width:320px;min-height:19px}
+.deck{max-width:380px;margin:0 auto;min-height:170px;border:1px solid #82918d;border-radius:15px;background:linear-gradient(145deg,#8d9794,#46565a 65%,#26363a);box-shadow:0 14px 24px #0007,inset 0 1px 2px #e0e4d7;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.deck-lp{background:linear-gradient(145deg,#896547,#3e3028)}.vinyl{width:148px;height:148px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#252525 4px 5px,#121212 6px 8px);display:grid;place-items:center;box-shadow:0 2px 8px #000b}.vinyl-label{width:52px;height:52px;border-radius:50%;background:#b7e5bd;border:4px solid #24383b;display:grid;place-items:center;color:#20342e;font-size:10px;font-weight:800}.tonearm{position:absolute;width:11px;height:116px;right:56px;top:17px;border-radius:8px;background:linear-gradient(90deg,#abb9b5,#586d71,#d4d9d2);transform:rotate(-23deg);transform-origin:top center}.deck.playing .vinyl{animation:reco-spin 1.8s linear infinite}
+.deck-cd{min-height:130px}.cd-slot{width:80%;height:70px;background:#18282c;border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 4px 12px #000b}.cd-disc{width:68px;height:68px;border-radius:50%;background:conic-gradient(#a6d1c5,#ddd5e4,#7aa1ba,#e7d8c0,#a6d1c5);display:grid;place-items:center}.cd-disc:after{content:'';width:15px;height:15px;border-radius:50%;background:#23383c;border:3px solid #e1e3dc}.deck.playing .cd-disc{animation:muli-spin 2.8s linear infinite}
+.deck-cassette{min-height:140px}.cassette-body{width:210px;height:110px;border-radius:11px;background:#252a2c;border:5px solid #b5a891;box-shadow:0 5px 10px #0008;padding:16px 12px}.cassette-window{height:56px;border-radius:8px;background:#9baba3;display:flex;justify-content:space-around;align-items:center}.cassette-reel{width:39px;height:39px;border:8px dashed #353e3e;border-radius:50%;background:#d7d6c9}.deck.playing .cassette-reel{animation:muli-spin 2s linear infinite}
+@keyframes muli-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.deck.playing .vinyl,.deck.playing .cd-disc,.deck.playing .cassette-reel{animation:none}}
+.room-controls{display:flex;justify-content:center;gap:10px;margin-top:18px;align-items:center}.room-controls button{min-width:49px;min-height:47px;padding:10px}.room-now{text-align:center;margin:11px 0 0;color:#d5e7de;font-size:14px;min-height:20px}.room-hint{text-align:center;font-size:12px;color:#a7bfbc;margin:8px 0 0}
+.shop-tips{margin-top:32px;padding-top:23px;border-top:1px solid #40565b}.shop-tips h2{margin:0}.personal-hero{padding:0}.personal-hero h1{font-size:clamp(28px,4vw,38px);margin:8px 0}.personal-controls{justify-content:flex-start}.personal-panel{border-color:#30484c}.listening-room{margin-top:12px}
+/* Listening room – warm, tactile hi-fi furniture */
+.listening-room{max-width:820px;margin:16px auto 30px;padding:clamp(20px,4vw,36px);border:1px solid #776858;border-radius:23px;background:radial-gradient(ellipse at 50% 3%,#53483c 0%,#2c302c 55%,#1b292b 100%);box-shadow:inset 0 1px #a68e7140,0 20px 45px #0003;scroll-margin-top:20px}
+.listening-top{margin-bottom:26px}.listening-top h2{font-size:17px;font-weight:600;letter-spacing:.02em;color:#e9dfd0}.deck-switch{background:#1a2222;border:1px solid #73685c}.deck-switch button{border-radius:9px}.deck-switch button.active{background:#d9c1a0;color:#2a241d}
+.record-display img{width:min(55vw,250px);border:5px solid #e2d8c8;box-shadow:0 13px 26px #0009,0 0 0 1px #685845}.record-display .record-placeholder{width:min(55vw,250px);background:linear-gradient(140deg,#71604c,#353f3a);color:#e4d5bf}
+.display-shelf{max-width:380px;height:15px;margin-bottom:28px;background:linear-gradient(#d1a779 0%,#986a42 45%,#513624 100%);box-shadow:0 8px 15px #0009,0 2px 2px #2a1d17}
+.record-caption{font-size:15px;line-height:1.5;color:#efe3d1;margin-bottom:19px}
+.deck{max-width:440px;min-height:205px;border-radius:18px;border:1px solid #c0b9a6;background:linear-gradient(160deg,#c5c2b5 0%,#8c938e 42%,#4b5856 100%);box-shadow:0 16px 30px #0009,inset 0 2px 1px #fff8,inset 0 -5px 9px #202d2e55}
+.deck:before{content:'ReCo  ·  HI-FI';position:absolute;left:18px;bottom:13px;color:#1b2d2c;font-size:9px;font-weight:800;letter-spacing:.18em;text-shadow:0 1px #fff7}
+.deck:after{content:'';position:absolute;right:17px;bottom:18px;width:5px;height:5px;border-radius:50%;background:#b9d5a3;box-shadow:0 0 7px #c9f2b1}
+.deck-lp{background:linear-gradient(145deg,#b18a63,#79563b 55%,#493324);min-height:230px}.deck-lp:before{color:#ead7bc}.deck-lp .vinyl{width:190px;height:190px;box-shadow:0 5px 14px #000c}.deck-lp .vinyl-label{background:#c99e77;border-color:#403229;color:#34251a}.deck-lp .tonearm{right:45px;top:24px;height:160px;width:9px;transform:rotate(-20deg)}
+.deck-cd{min-height:175px}.deck-cd .cd-slot{width:78%;height:100px;background:linear-gradient(#111d20,#263638);border:3px solid #a7b0a8;box-shadow:inset 0 8px 14px #000c,0 1px #fff8}.deck-cd .cd-disc{width:87px;height:87px;box-shadow:0 0 13px #bad0cf55}
+.deck-cassette{min-height:185px}.deck-cassette .cassette-body{width:240px;height:128px;background:linear-gradient(160deg,#333a39,#151d1f);border-color:#d1c4a8;box-shadow:0 6px 15px #000a}.deck-cassette .cassette-window{height:65px;background:linear-gradient(135deg,#b9c4b9,#6f8885)}
+.room-controls{margin-top:22px;gap:13px}.room-controls button{min-width:54px;min-height:54px;border-radius:50%;background:#dac3a2;color:#29241f;box-shadow:0 4px 10px #0007}.room-controls button.secondary{background:#364340;color:#f2e7d7;border:1px solid #7c8177}.room-now{margin-top:19px;color:#f3e7d7}.room-hint{margin-top:14px}.room-hint button{background:transparent;border:1px solid #867b6b;color:#e6d7c3;font-size:13px;padding:10px 18px}
+@media(max-width:600px){.deck{max-width:100%}.deck-lp .vinyl{width:155px;height:155px}.deck-lp .tonearm{right:26px}.listening-top{justify-content:center;text-align:center}}
+
+/* Spatial stages: focused rooms with soft edges and gentle landing positions */
+html{scroll-behavior:auto;scroll-padding-top:0;scroll-snap-type:none}
+body{overflow-x:hidden}
+.shell{max-width:980px}
+header{position:relative;z-index:5}
+.personal-tabs{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,#13232af5 85%,#13232a00);backdrop-filter:blur(14px);padding:13px 0 20px}
+.focus-stage{position:relative;scroll-snap-align:start;scroll-margin-top:90px;transition:filter .45s ease,opacity .45s ease,transform .45s ease;will-change:filter,opacity}
+#collectionPanel{min-height:min(70svh,780px);padding-bottom:36px}
+#listeningRoom{min-height:min(77svh,850px);display:flex;flex-direction:column;justify-content:center}
+#listeningRoom.hidden{display:none}
+.stage-nav{display:flex;justify-content:center;margin-top:25px}
+.stage-nav button{background:transparent;color:#d6cbb9;border:1px solid #6e756d;font-size:13px;font-weight:600;padding:11px 17px}
+body[data-focus="collection"] #listeningRoom:not(.hidden){filter:blur(5px);opacity:.38;transform:scale(.985)}
+body[data-focus="listening"] #collectionPanel:not(.hidden){filter:blur(5px);opacity:.35;transform:scale(.985)}
+body[data-focus="details"] #collectionPanel:not(.hidden),body[data-focus="details"] #listeningRoom:not(.hidden){filter:blur(4px);opacity:.42}
+body[data-focus="shop"] #listeningRoom:not(.hidden){filter:blur(4px);opacity:.3}
+.focus-stage:focus-within{filter:none!important;opacity:1!important;transform:none!important}
+@media(max-width:600px){html{scroll-padding-top:75px}.focus-stage{scroll-margin-top:65px}.personal-tabs{top:0}#collectionPanel{min-height:60svh}#listeningRoom{min-height:76svh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.focus-stage{transition:none;transform:none!important}}
+
+/* Mobile: three rows of album covers, browse sideways like a record shelf */
+.deck-switch{gap:2px;padding:3px;border-radius:30px}
+.deck-switch button{min-width:37px;min-height:35px;padding:5px 8px;border-radius:50%;font-size:22px;font-weight:400;line-height:1}
+.deck-switch button.active{border-radius:50%;box-shadow:0 0 0 1px #f0dfc7}
+#roomToggle{font-size:23px;font-weight:800;min-width:64px;min-height:64px;background:#e6caa5;color:#29231d}
+@media(max-width:600px){
+ #albumGrid{display:grid;grid-template-rows:repeat(3,minmax(0,auto));grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/3);gap:13px 12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:3px 3px 17px;-webkit-overflow-scrolling:touch}
+ #albumGrid .album-card{scroll-snap-align:start;align-self:start;width:100%}
+ #albumGrid .album-card img{width:100%;aspect-ratio:1}
+ #albumGrid .album-card strong{font-size:12px;margin-top:4px}
+ #albumGrid .album-card small{font-size:11px;margin-top:2px}
+ #collectionPanel{min-height:0}
+ #listeningRoom{padding:18px 12px 22px}
+ .listening-top{margin-bottom:15px}
+ .listening-top h2{font-size:15px}
+ .deck-switch button{min-width:35px;min-height:34px;font-size:20px}
+ .record-display img,.record-display .record-placeholder{width:min(54vw,205px)}
+ .display-shelf{margin-bottom:14px}
+ .record-caption{margin-bottom:10px}
+ .deck{min-height:155px}
+ .deck-lp{min-height:190px}
+ .deck-cd{min-height:150px}
+ .deck-cassette{min-height:150px}
+ .room-controls{margin-top:13px}
+ .room-now{margin-top:11px}
+}
+
+/* The record sleeve stays in the room; the mechanism lives in the persistent dock. */
+#roomDeck.hidden,.room-controls.hidden{display:none!important}
+.listening-room{min-height:0!important;padding-bottom:20px}
+.record-display img,.record-display .record-placeholder{width:min(64vw,290px)}
+.player{z-index:20;background:linear-gradient(160deg,#263532,#14282c);border-top:1px solid #8e8170;box-shadow:0 -10px 30px #0007;padding:10px 13px max(12px,env(safe-area-inset-bottom))}
+.player-inner{gap:12px}
+.mini-deck{padding:0;cursor:pointer;width:62px;height:55px;flex:0 0 62px;border-radius:10px;background:linear-gradient(145deg,#b9b9ae,#63746e);border:1px solid #b7b9a8;box-shadow:inset 0 1px #fff8,0 3px 8px #0006;position:relative;display:grid;place-items:center;overflow:hidden}
+.mini-disc{width:41px;height:41px;border-radius:50%;background:repeating-radial-gradient(circle,#121a1b 0 3px,#323d3e 4px 5px);box-shadow:0 2px 4px #0008}
+.mini-center{position:absolute;width:13px;height:13px;border-radius:50%;background:#dfc39d;border:3px solid #343f3c}
+.mini-lp{background:linear-gradient(140deg,#aa825e,#5a4031)}
+.mini-cd .mini-disc{background:conic-gradient(#b8d3cc,#f2d3cf,#9bb7d2,#dcd6bd,#b8d3cc)}
+.mini-cassette{background:linear-gradient(145deg,#b4aa91,#596563)}
+.mini-cassette .mini-disc{width:46px;height:28px;border-radius:4px;border:5px solid #2b3333;background:radial-gradient(circle at 25% 50%,#c7c6b5 0 6px,transparent 7px),radial-gradient(circle at 75% 50%,#c7c6b5 0 6px,transparent 7px),#8b9d96}
+.mini-cassette .mini-center{display:none}
+.mini-deck.playing .mini-disc{animation:muli-spin 2.2s linear infinite}
+.mini-cassette.playing .mini-disc{animation:none}
+.player .transport{flex-shrink:0}
+@media(max-width:600px){.player{padding:9px 10px max(10px,env(safe-area-inset-bottom))}.mini-deck{width:47px;height:45px;flex-basis:47px;border-radius:8px}.mini-disc{width:33px;height:33px}.mini-cassette .mini-disc{width:37px;height:24px}.player-inner{gap:7px}.player-text strong{font-size:12px}.player-text small{font-size:11px}.player .transport{gap:3px}.player .circle{width:44px;height:44px}.record-display img,.record-display .record-placeholder{width:min(67vw,265px)}}
+@media(prefers-reduced-motion:reduce){.mini-deck.playing .mini-disc{animation:none}}
+
+/* Album-first listening: play above the cover, no track metadata in the dock */
+.room-main-play{display:block;margin:0 auto 15px;width:62px;height:62px;border-radius:50%;background:#e2c8a7;color:#2b2a25;font-size:28px;line-height:1;box-shadow:0 6px 20px #0008;border:1px solid #f1d9b7}
+.room-main-play:active{transform:scale(.96)}
+.player-text.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.player-inner{justify-content:center;gap:24px}
+.player .transport{display:flex;align-items:center;gap:12px}
+#listeningRoom .record-caption{text-align:center}
+#listeningRoom .room-hint button{opacity:.7;border-color:#625f54;font-size:12px}
+@media(max-width:600px){.player-inner{gap:18px}.player .transport{gap:10px}.room-main-play{width:58px;height:58px;margin-bottom:12px}.personal-tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.personal-tabs button{flex-shrink:0}#albumGrid{grid-auto-columns:calc((100% - 24px)/3)}}
+
+/* Viewport-aware listening stage and idle sleeve mode */
+#listeningRoom{scroll-margin-top:76px;min-height:0!important;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+#listeningRoom .record-display img,#listeningRoom .record-display .record-placeholder{width:min(57vw,235px,calc(100dvh - 390px));min-width:min(42vw,145px)}
+#listeningRoom .room-hint{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#artistBio{max-width:820px;margin:12px auto 30px;line-height:1.8;scroll-margin-top:95px}
+#artistBio p{white-space:pre-line;line-height:1.85}
+#artistBio a{display:inline-block;margin:12px 18px 12px 0;color:#d6e8cf}
+body.sleeve-idle{overflow:hidden}
+body.sleeve-idle #listeningRoom{position:fixed!important;inset:0!important;z-index:100!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;display:flex!important;justify-content:center!important;align-items:center!important;padding:24px!important;min-height:100dvh!important;background:radial-gradient(ellipse at center,#39382f,#111e21)!important;filter:none!important;opacity:1!important;transform:none!important}
+body.sleeve-idle #listeningRoom>*:not(.record-display){display:none!important}
+body.sleeve-idle #listeningRoom .record-display{width:min(88vw,78dvh,620px)!important;max-width:none!important;cursor:pointer}
+body.sleeve-idle #listeningRoom .record-display img,body.sleeve-idle #listeningRoom .record-display .record-placeholder{width:100%!important;min-width:0!important;max-width:none!important;box-shadow:0 20px 65px #000a}
+body.sleeve-idle .player{opacity:0;pointer-events:none}
+@media(max-width:600px){#listeningRoom{padding-top:15px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#listeningRoom .record-display img,#listeningRoom .record-display .record-placeholder{width:min(64vw,220px,calc(100dvh - 330px));min-width:min(42vw,135px)}#listeningRoom .room-hint{gap:7px}#listeningRoom .room-hint button{padding:8px 12px}#listeningRoom .stage-nav{margin-top:14px}}
+.personal-tabs .settings-tab{flex-shrink:0;white-space:nowrap;background:transparent;color:#d3dcd6;border:1px solid #52636a}.personal-tabs .settings-tab:hover{background:#2b4246}@media(max-width:600px){.personal-tabs{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.personal-tabs .settings-tab{flex:0 0 auto}}
+/* Stability fixes: do not snap away from the selected cover; keep idle mode intentional */
+html{scroll-snap-type:none!important}
+.focus-stage{scroll-snap-align:none!important}
+body[data-focus="listening"] #collectionPanel:not(.hidden){filter:none;opacity:1;transform:none}
+body[data-focus="collection"] #listeningRoom:not(.hidden){filter:none;opacity:1;transform:none}
+#listeningRoom{scroll-margin-top:85px}
+
+/* Immersive analog listening room: cover, light dimmer and real Spotify controls */
+.immersive-room{position:fixed;inset:0;z-index:1000;display:none;overflow:hidden;background:#181713}
+body.sleeve-idle .immersive-room{display:flex;align-items:center;justify-content:center}
+body.sleeve-idle #listeningRoom{visibility:hidden!important}
+.immersive-scene{position:relative;height:100dvh;aspect-ratio:768/1024;max-width:none;background:linear-gradient(90deg,#21150f,#573721 18%,#332217 45%,#4b2b1b 80%,#20130d);box-shadow:0 0 110px #0008}
+.immersive-scene:before,.immersive-scene:after{content:"";position:absolute;inset:0;background-image:url('../muli/listening-room.webp.PNG');background-size:200% 100%;background-repeat:no-repeat;transition:opacity 1s ease;pointer-events:none}
+.immersive-scene:before{background-position:left center;opacity:1}
+.immersive-scene:after{background-position:right center;opacity:0}
+body.music-paused .immersive-scene:before{opacity:0}
+body.music-paused .immersive-scene:after{opacity:1}
+.immersive-cover-frame{position:absolute;left:34%;top:17.1%;width:35%;height:25.2%;padding:0;border:0;border-radius:0;cursor:pointer;overflow:hidden;background:#201a14;box-shadow:0 0 0 5px #4c2c19,0 0 18px 8px #0009;z-index:1}
+.immersive-cover-frame img{width:100%;height:100%;object-fit:fill;display:block}
+.immersive-cover-frame{transition:filter 1s ease}
+body.music-paused .immersive-cover-frame{filter:brightness(.28)}
+.immersive-controls{position:absolute;z-index:3;top:28%;left:14%;width:72%;display:flex;align-items:center;justify-content:space-between}
+.immersive-controls button{width:56px;height:56px;border-radius:50%;border:1px solid #e2c393a6;background:#1b1716a8;color:#f9e3c0;font-size:22px;backdrop-filter:blur(8px)}
+
+.immersive-dimmer{position:absolute;inset:0;background:#090c0dbb;opacity:0;pointer-events:none;transition:opacity 1s ease;z-index:2}
+body.music-paused .immersive-dimmer{opacity:0}
+body.music-paused .immersive-controls{filter:brightness(.72)}
+.immersive-room{opacity:0;transition:opacity 1s ease}
+body.sleeve-idle .immersive-room{opacity:1}
+@media(min-aspect-ratio:768/1024){.immersive-room{background:radial-gradient(ellipse at center,#4e3423,#120f0e)}.immersive-scene{height:100dvh}}
+@media(max-aspect-ratio:768/1024){.immersive-scene{height:100dvh;flex-shrink:0}}
+
+.collection-menu-button{background:transparent;border:1px solid #61716d;color:#e6e8d8;font-size:26px;line-height:1;padding:3px 12px}
+.collection-menu{background:#21383b;border:1px solid #52696b;border-radius:15px;padding:14px;margin:0 0 14px;max-width:440px}
+.collection-menu>label{display:block;margin:8px 0;font-size:14px}
+.collection-menu input[type=checkbox]{width:auto;margin-right:7px}
+.collection-menu .personal-controls{display:flex;align-items:center;gap:8px}
+.collection-menu .personal-controls label{font-size:12px}
+.collection-menu select{max-width:150px;min-width:75px}
+#albumGrid{display:grid!important;grid-template-columns:none!important;grid-template-rows:repeat(var(--rows,3),auto)!important;grid-auto-columns:calc((100% - (var(--cols,3) - 1)*12px)/var(--cols,3))!important;grid-auto-flow:column!important;overflow-x:auto!important;overflow-y:hidden!important;gap:16px 12px!important;scroll-snap-type:x proximity;padding-bottom:16px}
+#albumGrid>.album-card{scroll-snap-align:start}
+#albumGrid.hide-labels .album-label{display:none}
+.discography-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:18px 12px}
+.discography-card{min-width:0}
+.discography-card .album-card{width:100%}
+.discography-actions{display:flex;gap:8px;margin-top:7px}
+.discography-actions button{flex:1;padding:8px 5px;border-radius:9px}
+#discographyPanel{scroll-margin-top:80px}
+
+/* ReCo room atmosphere: side panel over existing listening-room image */
+.ambient-open-btn{position:absolute;z-index:7;bottom:12%;left:5%;background:#241e18d9;color:#fff;border:1px solid #d4b88c88;font-size:13px;padding:10px 12px}
+.ambient-panel{position:absolute;inset:0;z-index:8;background:linear-gradient(145deg,#2c302c,#171d1d 70%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;padding:25px;transform:translateX(-102%);transition:transform .35s ease;overflow-y:auto}
+.ambient-panel.is-open{transform:translateX(0)}
+.ambient-panel h2{color:#fff;font-size:24px;margin:0}
+.ambient-panel p{font-size:13px;text-align:center;margin:0}
+.ambient-panel button{background:#3d4843;color:#fff;border:1px solid #8e9488}
+.ambient-panel button.ambient-active{background:#c6a77b;color:#1d211e}
+.ambient-window{width:80%;max-width:300px;aspect-ratio:1.25;border:12px solid #78563c;box-shadow:0 0 0 5px #241c18,inset 0 0 30px #0006;display:grid;place-items:center;font-size:65px;background:var(--ambient-sky,#627786);transition:all .6s;cursor:pointer}
+.ambient-window.is-open{border-right:0;transform:perspective(500px) rotateY(-7deg);box-shadow:0 0 35px #e5e1ce55}
+.ambient-fire{font-size:50px;cursor:pointer;filter:grayscale(1);opacity:.45}
+.ambient-fire.is-on{filter:none;opacity:1;text-shadow:0 0 32px #ff8a29}
+.ambient-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ambient-row button,.ambient-panel select{font-size:13px;padding:10px;border-radius:10px;max-width:260px}
+.ambient-panel select{background:#2b3432;color:white;border:1px solid #7a817b}
+.ambient-back{position:absolute;top:24px;left:20px}
+
+/* The listening room is the home screen; collection opens inside it. */
+.room-library-open{position:absolute;z-index:7;right:5%;bottom:12%;background:#251e18dd;color:#fff;border:1px solid #d4b88c88;font-size:13px;padding:10px 12px}
+.room-library-overlay{position:absolute;inset:0;z-index:12;background:#171714f2;color:#f6eee1;display:none;flex-direction:column;padding:20px 15px 30px;overflow:hidden;backdrop-filter:blur(18px)}
+.room-library-overlay.is-open{display:flex}
+.room-library-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0}
+.room-library-head h2{margin:0;font-size:22px;color:#f6eee1}
+.room-library-head button{background:#514739;color:#fff}
+.room-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;overflow-y:auto;align-content:start;padding:8px 3px 45px}
+.room-library-item{background:transparent;border:0;color:#fff;padding:0;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0}
+.room-library-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 5px 12px #0008}
+.room-library-item strong,.room-library-item small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.room-library-item strong{font-size:12px}.room-library-item small{font-size:11px;color:#c9bdac}
+.room-library-empty{color:#ddd0bb;line-height:1.5;font-size:14px}
+.room-entry{position:fixed;z-index:20;bottom:90px;right:16px;border:1px solid #c6a77b;background:#2c261f;color:#fff;font-size:13px;box-shadow:0 5px 20px #0007}
+.reco-info-toggle{position:fixed;z-index:1102;top:14px;right:16px;width:38px;height:38px;border-radius:50%;padding:0;background:#263b3c;color:#e3d0b2;border:1px solid #b99a70;font-size:17px;box-shadow:0 4px 14px #0006}
+.reco-info-toggle:hover,.reco-info-toggle[aria-expanded="true"]{background:#b99a70;color:#1a2423}
+.reco-info-panel{display:none;position:fixed;z-index:1101;top:61px;right:16px;width:min(360px,calc(100vw - 32px));max-height:min(75vh,620px);overflow:auto;padding:18px;background:#1d2d2e;border:1px solid #9c8565;border-radius:17px;box-shadow:0 16px 50px #0009;color:#f3ece0}
+.reco-info-panel.is-open{display:block}
+.reco-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.reco-info-head h2{margin:0;font-size:18px}
+.reco-info-close{padding:5px 10px;background:#31494d;color:#fff}
+.reco-info-item{padding:10px 0;border-top:1px solid #ffffff20}
+.reco-info-item h3{font-size:14px;margin:0 0 4px;color:#e2c59e}
+.reco-info-item p{font-size:13px;margin:0;color:#d2dcda;line-height:1.45}
+@media(max-width:600px){.reco-info-toggle{top:10px;right:11px;width:36px;height:36px}.reco-info-panel{top:55px;right:10px;width:calc(100vw - 20px)}}
+
+@media(min-width:650px){.room-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Core listening-room flow */
+.room-library-grid{display:flex!important;flex-direction:row;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding:14px 12% 35px}
+.room-library-item{flex:0 0 min(68%,270px);scroll-snap-align:center;transition:transform .2s}
+.room-library-item img{width:100%;aspect-ratio:1;object-fit:cover}
+.room-library-overlay{background:#1c1b19f5}
+.room-library-overlay.is-open{display:flex}
+.immersive-turntable{position:absolute;z-index:5;left:31%;bottom:16%;width:40%;height:12%;background:#30251edc;border:2px solid #c9a77d;border-radius:12px;box-shadow:0 6px 18px #000a;display:flex;align-items:center;justify-content:center;gap:8px;color:#f8e7cc;font-size:14px;padding:8px;backdrop-filter:blur(5px)}
+.immersive-turntable:before{content:"";width:45px;height:45px;flex-shrink:0;border-radius:50%;background:repeating-radial-gradient(circle,#151516 0 4px,#383638 5px 7px);border:2px solid #a78b64}
+.immersive-turntable.is-playing:before{animation:turntable-spin 2s linear infinite}
+@keyframes turntable-spin{to{transform:rotate(360deg)}}
+body.music-paused .immersive-cover-frame{filter:none}
+.room-library-head{flex-shrink:0}
+.room-library-overlay>p{flex-shrink:0}
+
+/* Stable room interactions: horizontal library, selectable local audio, single turntable play control */
+.room-library-grid{flex:0 1 auto;min-height:0;max-height:65dvh;scroll-padding-inline:12%;padding:12px 12% 22px;touch-action:pan-x}
+.room-library-item{flex:0 0 min(66%,245px);min-width:160px}
+.room-library-item:focus-visible{outline:3px solid #e8c393}
+.room-library-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.room-library-actions button,.room-library-actions label{background:#4a3d30;color:#fff;border:1px solid #987f61;border-radius:10px;padding:9px 12px;font-size:13px;cursor:pointer}
+.room-file-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.room-play-status{position:absolute;z-index:6;left:12%;right:12%;bottom:4%;font-size:12px;text-align:center;padding:7px;border-radius:8px;background:#171411bc;color:#f5e4c8;pointer-events:none}
+.immersive-turntable:disabled{opacity:.65;cursor:wait}
+.room-library-empty{margin-top:20px}
+.immersive-cover-frame.local-selected{background:linear-gradient(135deg,#463424,#241d1a)}.immersive-cover-frame.local-selected:after{content:"♫";position:absolute;inset:0;display:grid;place-items:center;color:#d4b78d;font-size:clamp(40px,9vh,90px)}.immersive-cover-frame.local-selected img{visibility:hidden}
+
+/* Focus on listening room and record shelf; window/fireplace temporarily locked. */
+#ambientOpen,#ambientPanel{display:none!important}
+.room-library-overlay{inset:7% 3% 9%;border-radius:19px;background:linear-gradient(145deg,#2d2924ee,#171513ed);border:1px solid #a98a615c;box-shadow:0 12px 70px #000c;backdrop-filter:blur(10px);padding:14px 10px 18px}
+.room-library-head{padding:0 8px;margin:7px 0 9px}
+.room-library-head h2{font-size:19px}
+.room-library-overlay>p{margin:4px 8px 12px;font-size:12px}
+.room-library-grid{flex:1;max-height:none;gap:12px;padding:10px 10% 18px;align-items:center}
+.room-library-item{flex:0 0 clamp(112px,37%,175px);min-width:112px;scroll-snap-align:center;gap:5px}
+.room-library-item img{max-height:175px}
+.room-library-item strong{font-size:12px}
+.room-library-item small{font-size:10px}
+.room-library-actions{padding:0 8px}
+.room-library-actions button,.room-library-actions label{font-size:12px;padding:9px}
+@media(max-width:400px){.room-library-overlay{inset:7% 2% 9%}.room-library-grid{gap:10px}.room-library-item{flex-basis:40%}}
+.room-library-item strong,.room-library-item small{display:none!important}.room-library-head h2{font-size:16px;font-weight:500}.room-library-actions{justify-content:flex-end}.room-library-overlay{padding-top:10px}.room-library-grid{align-items:center}
+
+/* Two-touch listening room: cover toggles music, record shelf opens collection. */
+.immersive-cover-frame{z-index:5!important;filter:none!important}
+.immersive-dimmer{z-index:2!important;background:#07080bc0;opacity:0;pointer-events:none}
+body.room-music-playing .immersive-dimmer{opacity:.67}
+body.room-music-playing .immersive-scene:before,body.room-music-playing .immersive-scene:after{filter:brightness(.7)}
+.immersive-scene:before,.immersive-scene:after{transition:opacity 1s ease,filter .75s ease}
+.immersive-turntable,.room-library-open,.immersive-controls,.room-play-status{display:none!important}
+.room-record-shelf{position:absolute;z-index:6;left:31%;top:66%;width:48%;height:13%;border:0;border-radius:0;background:transparent;cursor:pointer;padding:0}
+.room-record-shelf:focus-visible,.immersive-cover-frame:focus-visible{outline:3px solid #f5d7a3;outline-offset:3px}
+.room-library-overlay{z-index:15}
+
+/* Compact shelf: all controls remain inside the viewport on phones. */
+.room-library-overlay{inset:4% 3% 5%;padding:8px 10px 12px;min-height:0}
+.room-library-head{margin:0 0 4px;padding:0 4px;min-height:32px}
+.room-library-head h2{font-size:15px!important;line-height:1.2}
+.room-library-head button{font-size:15px;padding:5px 9px;line-height:1.1}
+.room-library-actions{gap:6px;padding:0 4px;flex-shrink:0}
+.room-library-actions button,.room-library-actions label{font-size:11px!important;line-height:1.2;padding:7px 9px}
+.room-library-grid{min-height:0;max-height:100%;padding:8px 7% 12px;gap:9px}
+.room-library-item{flex:0 0 clamp(95px,34%,155px);min-width:95px}
+.room-library-item img{max-height:155px}
+.room-library-overlay .room-library-empty{font-size:12px}
+.room-spotify-hotspot{position:absolute;z-index:7;left:12%;top:57%;width:19%;height:13%;border:0;padding:0;background:transparent;border-radius:0}
+.room-help-toggle{position:absolute;z-index:8;right:5%;top:3%;width:31px;height:31px;border-radius:50%;padding:0;background:#29231db8;border:1px solid #d7bd96;color:#fff;font-size:16px}
+.room-help-panel{position:absolute;z-index:9;top:9%;left:9%;right:9%;padding:12px;background:#241f1be9;border:1px solid #c5a77a;border-radius:10px;font-size:12px;color:#f6e9d7;display:none;line-height:1.65}
+.room-help-panel.is-open{display:block}
+.room-spotify-panel{position:absolute;z-index:10;left:8%;right:8%;top:39%;background:#211d1bef;color:#fff;border:1px solid #c4a47a;border-radius:14px;padding:16px;display:none;text-align:center}
+.room-spotify-panel.is-open{display:block}
+.room-spotify-panel button{font-size:13px;margin:7px;padding:10px}
+
+/* Room lighting follows actual playback, not just selected album. */
+.immersive-scene:before{opacity:1!important;filter:none!important}
+.immersive-scene:after{opacity:0!important;filter:none!important}
+body.room-music-playing .immersive-scene:before{opacity:0!important}
+body.room-music-playing .immersive-scene:after{opacity:1!important}
+.immersive-dimmer{opacity:0!important;transition:opacity .9s ease}
+body.room-music-playing .immersive-dimmer{opacity:.25!important}
+/* Dim the room artwork directly; the album cover is a separate bright layer. */
+.immersive-scene:before,.immersive-scene:after{filter:none!important;transition:opacity 1s ease,filter .75s ease}
+body.room-music-playing .immersive-scene:before,body.room-music-playing .immersive-scene:after{filter:brightness(.85)!important}
+body.room-music-playing .immersive-dimmer{opacity:0!important}
+.immersive-cover-frame{filter:none!important;z-index:5!important}
+
+/* Discreet track navigation beside the illuminated album sleeve. */
+.immersive-controls{display:flex!important;position:absolute;z-index:7;top:26%;left:22%;width:58%;height:9%;align-items:center;justify-content:space-between;pointer-events:none;filter:none!important}
+.immersive-controls button{pointer-events:auto;width:clamp(29px,8vw,39px);height:clamp(29px,8vw,39px);border-radius:50%;border:1px solid #ead9bd69;background:#1c1916a6;color:#fff0d6;font-size:16px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 2px 12px #0005;backdrop-filter:blur(5px);transition:background .2s,transform .2s,opacity .2s}
+.immersive-controls button:active{transform:scale(.92)}
+.immersive-controls button:disabled{opacity:.28}
+
+/* Receiver power indicator follows Spotify account connection. */
+.room-spotify-hotspot{transition:filter .35s ease,box-shadow .35s ease;background:#090806a8!important;box-shadow:inset 0 0 18px #000b}
+body.spotify-connected .room-spotify-hotspot{background:linear-gradient(120deg,#f4d39c25,#ffd38a0d)!important;box-shadow:inset 0 0 15px #e6a85a60,0 0 14px #e3aa6a45}
+.room-spotify-hotspot:after{content:"";position:absolute;right:12%;bottom:18%;width:5px;height:5px;border-radius:50%;background:#493e33;transition:background .35s,box-shadow .35s}
+body.spotify-connected .room-spotify-hotspot:after{background:#f9d6a0;box-shadow:0 0 8px 3px #e7a659a0}
+
+/* Invisible amplifier touch area, with no painted rectangle or LED. */
+.room-spotify-hotspot,.room-spotify-hotspot:hover,body.spotify-connected .room-spotify-hotspot{background:transparent!important;box-shadow:none!important;filter:none!important;border:0!important;outline-offset:2px}
+.room-spotify-hotspot:after,body.spotify-connected .room-spotify-hotspot:after{display:none!important}
+/* Navigation stays accessible but visually almost disappears. */
+.immersive-controls button{opacity:.18!important;background:#15120e42!important;border-color:#e7d6bd25!important;color:#f8e9d6!important;box-shadow:none!important;backdrop-filter:none!important}
+.immersive-controls button:active,.immersive-controls button:focus-visible{opacity:.85!important}
+.immersive-controls button:disabled{opacity:.08!important}
+.room-spotify-hotspot{left:36%!important;top:61%!important;width:28%!important;height:6.5%!important;right:auto!important;bottom:auto!important}
+
+/* A narrow floating record tray; the listening room stays visible around it. */
+.room-library-backdrop{position:absolute;inset:0;z-index:14;display:none;background:#08070538}
+.room-library-backdrop.is-open{display:block}
+.room-library-overlay{z-index:15!important;inset:auto 5% auto 5%!important;top:47%!important;transform:translateY(-50%);height:clamp(175px,24%,255px)!important;min-height:0!important;max-height:255px!important;padding:9px 8px 10px!important;border-radius:13px!important;box-shadow:0 8px 40px #0009!important;background:#211c18e9!important}
+.room-library-head{min-height:25px!important;margin:0!important}
+.room-library-head h2{font-size:12px!important}
+.room-library-head button{padding:2px 7px!important}
+.room-library-actions{position:absolute;right:38px;top:7px}
+.room-library-actions button,.room-library-actions label{padding:3px 6px!important;font-size:10px!important}
+.room-library-grid{flex:1!important;padding:5px 6% 6px!important;gap:10px!important}
+.room-library-item{flex:0 0 clamp(95px,34%,145px)!important}
+.room-library-item img{max-height:145px!important}
+.room-shop-keys{position:absolute;z-index:7;left:83%;top:77%;width:12%;height:7%;border:0;background:transparent;color:#e3c6a4;cursor:pointer;font-size:22px;text-shadow:0 2px 5px #000c;transform:rotate(-24deg);opacity:.8}
+.room-shop-keys:active{transform:rotate(-24deg) scale(.9)}
+
+/* Remove automatic five-second listening-room takeover and page scroll locking. */
+html,body{scroll-snap-type:none!important;scroll-behavior:auto!important}
+.focus-stage{scroll-snap-align:none!important;scroll-margin-top:0!important}
+body[data-focus] .focus-stage{filter:none!important;opacity:1!important;transform:none!important}
+body.sleeve-idle{overflow-x:hidden;overflow-y:auto}
+
+.shop-wishlist-bar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.shop-wishlist-bar button{font-size:12px;padding:8px 10px}
+.shop-record{display:flex;flex-direction:column;gap:5px;min-width:0}
+.shop-record>img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
+.shop-record>strong{font-size:12px}.shop-record>small{font-size:11px}
+.shop-record-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+.shop-record-actions button{font-size:11px;padding:7px;flex:1;min-width:45px}
+#shopPreviewStatus{min-height:16px}
+
+.shop-counter{background:linear-gradient(130deg,#4c3426,#251d1b);border:1px solid #866d53;border-radius:16px;padding:13px;margin-bottom:15px;color:#f3e3cf}
+.shop-staff{display:flex;align-items:center;gap:12px;justify-content:space-between}.shop-staff div{flex:1}.shop-staff strong,.shop-staff small{display:block}.shop-staff strong{font-size:15px}.shop-staff small{font-size:11px;opacity:.8;margin-top:4px}
+.shop-staff-portrait{font-size:30px;background:#b9956e2e;border-radius:50%;padding:6px}
+
+
+.shop-trade-item{display:flex;align-items:center;gap:7px;font-size:11px;background:#0003;padding:5px;border-radius:7px}
+.shop-trade-item img{width:30px;height:30px;object-fit:cover}
+
+.reco-welcome{display:none;position:fixed;inset:0;z-index:2000;place-items:center;padding:22px;background:#080d0dd9;backdrop-filter:blur(8px)}
+.reco-welcome.is-open{display:grid}
+.reco-welcome-card{width:min(520px,100%);padding:clamp(25px,6vw,42px);border-radius:24px;border:1px solid #9e8666;background:radial-gradient(ellipse at top right,#344d47,#18282b 68%);box-shadow:0 24px 80px #000b;text-align:center}
+.reco-welcome-brand{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#d6bd99;font-weight:750}
+.reco-welcome-card h1{margin:13px 0 17px;font-size:clamp(24px,5vw,34px);line-height:1.2}
+.reco-welcome-message{margin:0 auto 25px;max-width:410px;color:#e2e8e2;font-size:16px;line-height:1.7}
+.reco-welcome-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.reco-welcome-actions button{min-width:145px}
+@media(max-width:480px){.reco-welcome-actions{display:grid}.reco-welcome-actions button{width:100%}}
+
+/* Interactive top-three record shelf and amplifier power light. */
+#wallTopThree{position:absolute;inset:0;z-index:6;pointer-events:none}
+.wall-record-wrap{position:absolute;left:7.2%;width:16%;height:10.8%;pointer-events:none}
+.wall-record-wrap:nth-child(1){top:9.6%}
+.wall-record-wrap:nth-child(2){top:23.2%}
+.wall-record-wrap:nth-child(3){top:36.7%}
+.wall-record-slot{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;display:grid;place-items:center;border:1px solid #d1b48788;border-radius:2px;background:linear-gradient(145deg,#211711,#3a2518 55%,#1c140f);box-shadow:0 4px 12px #0009;color:#e9d7bd;pointer-events:auto}
+.wall-record-slot.is-empty{border:1px dashed #d1b487aa;background:#201813df}
+.wall-record-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.wall-record-empty{font-size:clamp(9px,1.5vw,13px);line-height:1.2;text-align:center;text-shadow:0 1px 3px #000}
+.wall-record-empty b{display:block;font-size:clamp(20px,3vw,30px);font-weight:400;margin-bottom:3px;color:#e1c49a}
+.wall-record-edit{position:absolute;z-index:2;right:-4px;top:-4px;width:25px;height:25px;min-height:25px;padding:0;border:1px solid #e7d2b1;border-radius:50%;background:#241d16e8;color:#fff2de;font-size:13px;line-height:1;box-shadow:0 2px 6px #0008;pointer-events:auto}
+.wall-editor{margin-top:10px}
+.wall-editor-label{display:block;margin-bottom:6px;color:#a7bfbc;font-size:13px}
+.wall-editor button{padding:8px 10px;font-size:12px}
+.room-spotify-hotspot{left:43.5%!important;top:56.5%!important;width:20%!important;height:9%!important}
+.room-spotify-hotspot:after,body.spotify-connected .room-spotify-hotspot:after{display:block!important;content:"";position:absolute;left:49%;top:54%;right:auto;bottom:auto;width:7px;height:7px;border:1px solid #745c42;border-radius:50%;background:#21170f;box-shadow:0 0 2px #000;transition:background .35s,box-shadow .35s}
+body.spotify-connected .room-spotify-hotspot:after{background:#ffc477;box-shadow:0 0 5px 3px #f3a84f,0 0 15px 5px #dc8b3c}
+.room-spotify-hotspot:focus-visible{outline:2px solid #f1c98d!important;outline-offset:3px}
+@media(max-width:600px){.wall-record-wrap{left:7.2%;width:16%;height:10.8%}.wall-record-edit{width:22px;height:22px;min-height:22px}}
+</style>
+</head>
+<body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
+<button type="button" class="reco-info-toggle" id="recoInfoToggle" aria-label="Vis informasjon om ReCo" aria-expanded="false" aria-controls="recoInfoPanel">i</button><aside class="reco-info-panel" id="recoInfoPanel" aria-label="Slik fungerer ReCo"><div class="reco-info-head"><h2>Slik fungerer ReCo</h2><button type="button" class="reco-info-close" id="recoInfoClose" aria-label="Lukk informasjon">Lukk</button></div><section class="reco-info-item"><h3>Koble til Spotify</h3><p>Åpne Innstillinger og velg «Koble til Spotify». Du kan også trykke på forsterkeren i lytterommet. Spotify Premium kreves for avspilling.</p></section><section class="reco-info-item"><h3>Åpne platesamlingen</h3><p>I lytterommet trykker du på «Platesamlingen» for å bla gjennom albumene dine og velge en plate.</p></section><section class="reco-info-item"><h3>Gå til platebutikken</h3><p>Velg «Platebutikken» i menyen, eller trykk på nøkkelknippet i lytterommet. Søk etter album med Spotify-kontoen din.</p></section><section class="reco-info-item"><h3>Start en plate</h3><p>Velg et album og trykk «Ta med hjem» eller spillknappen ved coveret. ReCo venter på bekreftelse fra Spotify før lytterommet dimmes.</p></section></aside><button type="button" class="room-entry" id="roomEntry">⌂ Gå til lytterommet</button><div class="shell"><header><div><div class="brand">Re<span>Co</span></div><div class="small">Record Collection</div></div></header>
+<main>
+<section id="personal" aria-label="Min musikksamling">
+<div class="personal-hero"><h1>Mine plater</h1></div>
+<nav class="personal-tabs" aria-label="Musikksamling"><button type="button" class="active" data-view="all">Mine plater</button><button type="button" data-view="favorites">♥ Favorittplater</button><button type="button" data-view="rooms">Mine rom</button><button type="button" data-view="shop">Platebutikken</button><button type="button" class="settings-tab" id="settingsOpen" aria-label="Åpne innstillinger">⚙ Innstillinger</button></nav>
+<div class="panel personal-panel focus-stage" id="collectionPanel" data-stage="collection">
+<div class="row between"><h2 id="collectionHeading">Mine plater</h2><div class="row" style="gap:10px"><span class="small" id="collectionCount"></span><button type="button" id="collectionMenuButton" class="collection-menu-button" aria-label="Vis valg for platesamlingen" aria-expanded="false">⋮</button></div></div><div id="collectionMenu" class="collection-menu hidden"><label><input type="checkbox" id="showAlbumLabels" checked> Vis artist og album</label><label for="albumSort">Sorter etter</label>
+<div class="personal-controls"><select id="albumSort" aria-label="Sorter plater"><option value="artist">Artist A–Å</option><option value="title">Album A–Å</option><option value="year">Årstall</option><option value="label">Plateselskap</option><option value="recent">Nylig lagt til</option></select><label for="gridCols">Cover per rad</label><select id="gridCols" aria-label="Antall cover per rad"><option>1</option><option>2</option><option selected>3</option><option>4</option></select><label for="gridRows">Synlige rader</label><select id="gridRows" aria-label="Antall synlige rader"><option>1</option><option>2</option><option selected>3</option></select><div id="collectionTransfer" class="hidden"><button type="button" class="secondary" id="exportCollection">Eksporter samling</button><button type="button" class="secondary" id="importCollection">Importer samling</button></div><input type="file" id="importCollectionFile" accept=".json,application/json" class="hidden" aria-label="Velg ReCo-samlingsfil"></div>
+</div></div><div id="roomControls" class="hidden"><div class="row"><input id="roomName" placeholder="Navn på nytt rom" maxlength="45" style="flex:1;min-width:160px"><button type="button" id="addRoom">Opprett rom</button></div><div id="roomList" class="row" style="margin:14px 0"></div></div>
+<div id="collectionEmpty" class="small"></div><div id="albumGrid" class="album-grid"></div><div class="stage-nav"><button type="button" class="secondary" id="goListeningRoom">Til avspillingsrommet ↓</button></div>
+</div>
+
+<section class="listening-room focus-stage" data-stage="listening" id="listeningRoom" aria-label="Avspillingsrom">
+ <div class="listening-top"><h2>Avspillingsrommet</h2></div>
+ <button type="button" id="roomPlay" class="room-main-play" aria-label="Spill hele albumet">▶</button><button type="button" class="record-display" id="roomCover" aria-label="Åpne albumets sporliste"><div class="record-placeholder" id="roomCoverPlaceholder">♫</div><img id="roomCoverImage" class="hidden" alt="Albumcover"></button>
+ <div class="display-shelf" aria-hidden="true"></div>
+ <div class="record-caption" id="roomAlbumTitle">Velg en plate fra samlingen</div>
+ <div id="roomDeck" class="deck deck-cd hidden" aria-label="CD-spiller"></div>
+ <div class="room-now hidden" id="roomNow">Ingen sang spiller</div>
+ <div class="room-controls hidden"><button type="button" class="secondary" id="roomPrevious" disabled aria-label="Forrige sang">⏮</button><button type="button" id="roomToggle" aria-label="Spill album eller pause">▶</button><button type="button" class="secondary" id="roomNext" disabled aria-label="Neste sang">⏭</button></div>
+ <div class="room-hint"><button type="button" class="secondary" id="saveRoomAlbum">＋ Legg i platesamlingen</button><button type="button" class="secondary" id="openTracklist">Sporliste</button><button type="button" class="secondary" id="openArtistBio">Artistens historie</button><button type="button" class="secondary" id="openDiscography">Diskografi ↓</button></div><div class="stage-nav"><button type="button" class="secondary" id="goCollection">↑ Tilbake til platesamlingen</button></div>
+</section>
+<section id="discographyPanel" class="panel hidden" aria-label="Artistens diskografi"><div class="row between"><h2 id="discographyTitle">Diskografi</h2><button type="button" id="closeDiscography" class="secondary">Lukk</button></div><p class="small" id="discographyStatus"></p><div id="discographyAlbums" class="discography-grid"></div></section><section class="panel hidden focus-stage" data-stage="bio" id="artistBio" aria-live="polite"></section><div id="immersiveRoom" class="immersive-room" aria-label="Lytterom" aria-hidden="true"><div class="immersive-scene"><div id="wallTopThree" aria-label="Mine topp tre album på veggen"></div><button type="button" class="immersive-cover-frame" id="immersiveCoverToggle" aria-label="Pause eller spill av" title="Trykk på coveret for å starte eller pause musikken"><img id="immersiveCover" alt="Albumcover"></button><button class="ambient-open-btn" id="ambientOpen" type="button" aria-label="Gå til vindu og peis">☁ Vindu og peis ‹</button><div class="ambient-panel" id="ambientPanel" aria-label="Vindu og peis"><button type="button" class="ambient-back" id="ambientBack">← Lytterommet</button><h2>Ved vinduet</h2><p>Vindu og peis lever videre når musikken stopper.</p><div class="ambient-window" id="ambientWindow" role="button" tabindex="0" aria-label="Åpne eller lukk vinduet">🌧️</div><div class="ambient-row"><button id="ambientWindowButton">Åpne vinduet</button><select id="ambientWeather" aria-label="Testvær"><option value="rain">🌧 Regn</option><option value="wind">🌬 Vind</option><option value="sun">☀ Sol</option><option value="snow">❄ Snø</option></select></div><div class="ambient-fire" id="ambientFire" role="button" tabindex="0" aria-label="Tenn eller slukk peisen">🔥</div><button id="ambientFireButton">Tenn peisen</button><p id="ambientStatus" aria-live="polite">Trykk på vinduet eller peisen for å høre rommet.</p><p>Lydene er foreløpig syntetiske testlyder. Spotify-avspilling demper romlyden.</p></div><button type="button" class="immersive-turntable" id="immersiveTurntable" aria-label="Start eller pause platespilleren"><span id="turntableLabel">▶ Spill plate</span></button><button type="button" class="room-library-open" id="roomLibraryOpen">▦ Platesamlingen ›</button><button type="button" class="room-library-backdrop" id="roomLibraryBackdrop" aria-label="Tilbake til lytterommet"></button><div class="room-library-overlay" id="roomLibraryOverlay" aria-label="Min platesamling"><div class="room-library-head"><h2 id="roomLibraryTitle">Platesamlingen</h2><button type="button" id="roomLibraryClose" aria-label="Lukk platesamlingen">✕</button></div><div class="room-library-actions"><label for="roomFileInput" aria-label="Legg til egne lydfiler">＋ Fil</label><input class="room-file-input" id="roomFileInput" type="file" accept="audio/*" multiple><button type="button" id="roomLibrarySpotify" aria-label="Åpne platebutikken">＋</button></div><div class="room-library-grid" id="roomLibraryGrid"></div><p class="room-library-empty hidden" id="roomLibraryEmpty">Samlingen er tom. Legg til plater fra platebutikken.</p></div><button type="button" class="room-shop-keys" id="roomShopKeys" aria-label="Gå til platebutikken" title="Platebutikken">🔑</button><button type="button" class="room-spotify-hotspot" id="roomSpotifyHotspot" aria-label="Spotify-tilkobling"></button><div class="room-spotify-panel" id="roomSpotifyPanel"><div id="roomSpotifyState">Spotify</div><button type="button" id="roomSpotifyConnect">Koble til Spotify</button><button type="button" id="roomSpotifyClose">Lukk</button></div><button type="button" class="room-record-shelf" id="roomRecordShelf" aria-label="Åpne platesamlingen"></button><div class="room-play-status" id="roomPlayStatus" aria-live="polite">Velg en plate i samlingen</div><div class="immersive-controls"><button id="immersivePrevious" aria-label="Forrige spor">⏮</button><button id="immersiveNext" aria-label="Neste spor">⏭</button></div></div><div class="immersive-dimmer"></div></div><section class="panel hidden focus-stage" data-stage="details" id="albumDetail" aria-live="polite"></section>
+<section class="panel hidden focus-stage" data-stage="shop" id="shopPanel"><div class="shop-counter"><div class="shop-staff"><span class="shop-staff-portrait">👨🏻‍🦳</span><div><strong>Velkommen til platebutikken</strong><small>Ta deg tid. Her kan du lytte før du velger.</small></div><span class="shop-staff-portrait">👩🏻</span></div></div><form id="albumSearchForm" class="row"><input id="albumQuery" placeholder="Søk etter artist eller album" required style="flex:1;min-width:170px"><button type="submit">Finn plater</button></form><p class="small" id="albumSearchStatus">Koble til Spotify under Innstillinger for å søke etter album.</p><div class="shop-wishlist-bar"><button type="button" id="shopWishlistToggle">♡ Ønskeliste <span id="shopWishlistCount">0</span></button><button type="button" id="shopAllToggle">Alle plater</button><button type="button" id="shopBackRoom">← Lytterommet</button></div><p class="small" id="shopPreviewStatus" aria-live="polite"></p><div id="shopGrid" class="album-grid"></div><section id="spotifyTips" class="shop-tips"><div class="row between"><h2>Tips fra Spotify</h2><button type="button" class="secondary" id="refreshTips">Finn tips</button></div><p class="small">Album fra Spotify-søket, basert på artister du allerede har i samlingen. Ingen automatiske tillegg til hyllen.</p><p class="small" id="tipsStatus"></p><div id="tipsGrid" class="album-grid"></div></section></section>
+<p id="personalMessage" class="personal-message" role="status"></p>
+</section>
+<div id="legacyPrototype" class="hidden"><div class="eyebrow">Tidligere prototype · enkeltsanger</div><h1>Hva skal vi høre<br>på i dag?</h1><p>Finn musikk som skaper minner, ro og glede.</p>
+<section class="panel"><label for="resident">Hvem spiller vi for?</label><select id="resident"><option value="">Velg lytteprofil</option></select><p class="small">Legg til lytteprofiler under Innstillinger. Bruk gjerne kallenavn.</p></section>
+<section class="panel"><div class="row between"><h2>Finn musikk</h2><span class="small" id="connection">Ikke tilkoblet</span></div><label for="query">Sang, artist eller album</label><form id="searchForm" class="row"><input id="query" placeholder="Søk i Spotify …" style="flex:1;min-width:170px" autocomplete="off"><button type="submit">Søk</button></form><p class="status" id="status" role="status"></p><div class="results" id="results"></div></section>
+<section class="panel" id="discovery"><div class="row between"><h2>Oppdag mer musikk</h2><button id="loadSuggestions" class="secondary" type="button">Finn forslag</button></div><p class="small">Spill en sang, og bla videre til andre låter av samme artist. Marker det som fungerer.</p><div id="suggestionStatus" class="status" role="status">Spill en sang eller søk etter en artist for å få forslag.</div><div id="suggestions" class="suggestions"></div><div id="savedList" class="small"></div></section>
+<div class="notice">ReCo er en teknisk prototype. Spotify Premium kreves for nettleseravspilling. Bruk i institusjon må avklares opp mot Spotifys vilkår og musikkrettigheter.</div>
+</div><section class="panel hidden" id="settings"><div class="row between"><h2>Innstillinger</h2><button class="secondary" id="settingsClose">Lukk</button></div><div class="hidden"><h3>Lytteprofiler</h3><p class="small">Navn lagres bare i denne nettleseren. Ikke legg inn sensitive personopplysninger.</p><div class="row"><input id="newResident" placeholder="Navn eller kallenavn" maxlength="60" style="flex:1;min-width:170px"><button id="addResident">Legg til</button></div><div class="results" id="residentList"></div></div><h3>Spotify</h3><p class="small">Logg inn med Spotify for å søke og spille musikk. Innlogging bruker PKCE uten klienthemmelighet.</p><div class="row"><button id="login">Koble til Spotify</button><button id="logout" class="secondary hidden">Logg ut</button></div><p class="small" id="account"></p></section>
+</main><footer>ReCo · Record Collection · Samlingen lagres lokalt i denne nettleseren. Ingen lydfiler hostes her.</footer></div>
+<div class="player"><div class="player-inner"><button type="button" class="mini-deck" id="miniDeck" aria-label="Åpne lytterommet" title="Åpne lytterommet"><div class="mini-disc"></div><div class="mini-center"></div></button><div class="player-text visually-hidden"><strong id="nowTitle">Ingen sang valgt</strong><small id="nowArtist">Koble til Spotify for å begynne</small><div id="playbackStatus" class="live-status" role="status"></div></div><div class="transport"><button id="previousTrack" class="skip" disabled aria-label="Forrige spor">⏮</button><button id="toggle" class="circle" disabled aria-label="Spill av eller pause">▶</button><button id="nextTrack" class="skip" disabled aria-label="Neste spor">⏭</button></div></div></div>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<script>
+(()=>{'use strict';
+const CLIENT_ID='4ccc720821ac41489077feb2cad775c0',REDIRECT='https://oyvindblikstad.com/reco/',SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const $=id=>document.getElementById(id);let auth=null,player=null,deviceId=null,sdkReady=false,profiles=[],currentTrack=null,starting=false,suggestionTracks=[],suggestionIndex=0,searchTracks=[];
+const status=s=>$('status').textContent=s;const playbackStatus=s=>$('playbackStatus').textContent=s;const suggestionStatus=s=>$('suggestionStatus').textContent=s;
+function readProfiles(){try{const x=JSON.parse(localStorage.getItem('muli_profiles')||'[]');profiles=Array.isArray(x)?x.filter(v=>typeof v==='string').slice(0,100):[]}catch{profiles=[]}renderProfiles()}
+function renderProfiles(){const selected=$('resident').value;$('resident').replaceChildren(new Option('Velg lytteprofil',''));profiles.forEach((name,i)=>$('resident').add(new Option(name,String(i))));if(selected!==''&&profiles[Number(selected)])$('resident').value=selected;$('residentList').replaceChildren();profiles.forEach((name,i)=>{const div=document.createElement('div');div.className='row between';const label=document.createElement('span');label.textContent=name;const button=document.createElement('button');button.className='secondary';button.textContent='Fjern';button.onclick=()=>{profiles.splice(i,1);persistProfiles()};div.append(label,button);$('residentList').append(div)})}
+function persistProfiles(){localStorage.setItem('muli_profiles',JSON.stringify(profiles));renderProfiles()}
+$('addResident').onclick=()=>{const name=$('newResident').value.trim();if(!name||profiles.includes(name))return;profiles.push(name);$('newResident').value='';persistProfiles()};
+$('settingsOpen').onclick=()=>{$('settings').classList.remove('hidden');$('settings').scrollIntoView({behavior:'smooth'})};$('settingsClose').onclick=()=>$('settings').classList.add('hidden');
+function random(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function base64url(buffer){return btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function exchange(data){const response=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data)});const json=await response.json();if(!response.ok)throw Error(json.error_description||json.error||'Innlogging mislyktes');auth={access:json.access_token,refresh:json.refresh_token||auth?.refresh,expiry:Date.now()+json.expires_in*1000-60000};sessionStorage.setItem('muli_auth',JSON.stringify(auth));updateAuth();return auth.access}
+async function token(){if(!auth)throw Error('Koble til Spotify under Innstillinger først.');if(Date.now()>=auth.expiry){if(!auth.refresh)throw Error('Logg inn på Spotify på nytt.');await exchange({grant_type:'refresh_token',refresh_token:auth.refresh,client_id:CLIENT_ID})}return auth.access}
+async function api(path,options={}){const access=await token();const response=await fetch('https://api.spotify.com/v1/'+path,{...options,headers:{Authorization:'Bearer '+access,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});if(response.status===204)return null;const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error?.message||'Spotify-feil '+response.status);return data}
+function updateAuth(){const connected=!!auth;document.body.classList.toggle('spotify-connected',connected);$('connection').textContent=connected?'Spotify tilkoblet':'Ikke tilkoblet';$('login').classList.toggle('hidden',connected);$('logout').classList.toggle('hidden',!connected)}
+$('login').onclick=async()=>{try{const verifier=random(),state=random();sessionStorage.setItem('muli_pkce',JSON.stringify({verifier,state}));const challenge=base64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));const params=new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,state,code_challenge_method:'S256',code_challenge:challenge});location.href='https://accounts.spotify.com/authorize?'+params}catch(e){status(e.message)}};
+async function handleCallback(){const params=new URLSearchParams(location.search);if(!params.has('code')&&!params.has('error'))return;const legacyRedirect=params.get('reco_legacy_redirect')==='1';history.replaceState(null,'',location.pathname);if(params.has('error'))throw Error('Spotify-innlogging ble avbrutt: '+params.get('error'));const stored=JSON.parse(sessionStorage.getItem('muli_pkce')||'null');sessionStorage.removeItem('muli_pkce');if(!stored||stored.state!==params.get('state'))throw Error('Innloggingskontrollen mislyktes. Prøv igjen.');await exchange({client_id:CLIENT_ID,grant_type:'authorization_code',code:params.get('code'),redirect_uri:legacyRedirect?'https://oyvindblikstad.com/muli/':REDIRECT,code_verifier:stored.verifier});status('Spotify er tilkoblet.')}
+function logout(){sessionStorage.removeItem('muli_auth');auth=null;player?.disconnect();player=null;deviceId=null;$('toggle').disabled=true;$('previousTrack').disabled=true;$('nextTrack').disabled=true;$('roomToggle').disabled=true;$('roomPrevious').disabled=true;$('roomNext').disabled=true;roomPlaying=false;renderDeck();$('account').textContent='';updateAuth();status('Du er logget ut.')} $('logout').onclick=logout;
+window.onSpotifyWebPlaybackSDKReady=()=>{sdkReady=true;startPlayer()};
+function startPlayer(){if(!sdkReady||!auth||player)return;player=new Spotify.Player({name:'ReCo – nettleser',getOAuthToken:cb=>token().then(cb).catch(e=>status(e.message)),volume:0.6});player.addListener('ready',({device_id})=>{deviceId=device_id;status('Spotify-spilleren er klar. Velg en sang.');$('roomToggle').disabled=false;$('roomPrevious').disabled=false;$('roomNext').disabled=false});player.addListener('not_ready',()=>{deviceId=null;status('Spotify-spilleren er midlertidig utilgjengelig.')});player.addListener('initialization_error',({message})=>status(message));player.addListener('authentication_error',({message})=>status(message));player.addListener('account_error',()=>status('Spotify Premium kreves for avspilling.'));player.addListener('playback_error',({message})=>status(message));player.addListener('player_state_changed',s=>{if(!s)return;const track=s.track_window.current_track;if(track){$('nowTitle').textContent=track.name;$('nowArtist').textContent=track.artists.map(a=>a.name).join(', ');if(track.album?.uri&&!albumSwitchPending&&(!roomAlbum||roomAlbum.uri!==track.album.uri)){setRoomAlbum(cleanAlbum(track.album))}}syncRoomPlayer(s.paused,track);$('toggle').textContent=s.paused?'▶':'Ⅱ';$('toggle').disabled=false;$('previousTrack').disabled=false;$('nextTrack').disabled=false;if(!starting)playbackStatus(s.paused?'Pauset':'Spiller nå')});player.connect().then(ok=>{if(!ok)status('Kunne ikke starte Spotify-spilleren i denne nettleseren.')}).catch(e=>status(e.message))}
+$('searchForm').onsubmit=async e=>{e.preventDefault();const query=$('query').value.trim();if(!query)return;status('Søker …');$('results').replaceChildren();try{const data=await api('search?'+new URLSearchParams({q:query,type:'track',limit:'10'}));const tracks=data.tracks?.items||[];searchTracks=tracks;for(const track of tracks){const row=document.createElement('div');row.className='track';const image=document.createElement('img');image.src=track.album?.images?.at(-1)?.url||'';image.alt='';const info=document.createElement('div');info.className='info';const title=document.createElement('strong');title.textContent=track.name;const artist=document.createElement('small');artist.textContent=track.artists.map(a=>a.name).join(', ');info.append(title,artist);const play=document.createElement('button');play.textContent='▶ Spill';play.dataset.uri=track.uri;play.onclick=()=>playTrack(track,play);row.append(image,info,play);$('results').append(row)}status(tracks.length?tracks.length+' treff':'Ingen treff')}catch(err){status(err.message)}};
+async function playTrack(track,button){
+ if(starting)return;
+ if(!deviceId){status('Spotify-spilleren er ikke klar. Prøv igjen om litt.');return}
+ starting=true;currentTrack=track;if(track.album?.id){setRoomAlbum(cleanAlbum(track.album))}
+ document.querySelectorAll('.track button, .suggestion-card button[data-play]').forEach(b=>b.disabled=true);
+ if(button){button.textContent='⏳ Starter';button.classList.add('busy')}
+ status('Starter «'+track.name+'» …');playbackStatus('⏳ Bytter sang …');
+ $('nowTitle').textContent=track.name;$('nowArtist').textContent=track.artists.map(a=>a.name).join(', ');
+ try{
+  await api('me/player',{method:'PUT',body:JSON.stringify({device_ids:[deviceId],play:false})});
+  await api('me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri]})});
+  $('toggle').disabled=false;status('Avspilling startet: '+track.name);playbackStatus('▶ Spiller nå');
+  loadSuggestions(track).catch(e=>suggestionStatus('Kunne ikke laste forslag: '+e.message));
+ }catch(e){status('Kunne ikke starte sangen: '+e.message);playbackStatus('Avspilling feilet – prøv igjen')}
+ finally{starting=false;document.querySelectorAll('.track button, .suggestion-card button[data-play]').forEach(b=>b.disabled=false);if(button){button.textContent='▶ Spill';button.classList.remove('busy')}}
+}
+function saved(){try{return JSON.parse(localStorage.getItem('muli_favorites')||'[]')}catch{return []}}
+function renderSaved(){const list=saved();$('savedList').textContent=list.length?'✓ '+list.length+' sanger merket «Denne fungerer!» på denne enheten.':''}
+function markWorks(t){const list=saved();if(!list.some(x=>x.uri===t.uri)){list.push({uri:t.uri,name:t.name,artist:t.artists.map(a=>a.name).join(', ')});localStorage.setItem('muli_favorites',JSON.stringify(list))}suggestionStatus('✓ Lagret som en sang som fungerer!');renderSaved()}
+function renderSuggestion(){const root=$('suggestions');root.replaceChildren();if(!suggestionTracks.length)return;
+ const t=suggestionTracks[suggestionIndex];const card=document.createElement('div');card.className='suggestion-card';
+ const img=document.createElement('img');img.src=t.album?.images?.at(-1)?.url||'';img.alt='';
+ const info=document.createElement('div');info.className='info';const title=document.createElement('strong');title.textContent=t.name;const artist=document.createElement('small');artist.textContent=t.artists.map(a=>a.name).join(', ');info.append(title,artist);
+ const play=document.createElement('button');play.dataset.play='1';play.textContent='▶ Spill';play.onclick=()=>playTrack(t,play);card.append(img,info,play);root.append(card);
+ const actions=document.createElement('div');actions.className='feedback';const like=document.createElement('button');like.textContent='♥ Denne fungerer!';like.onclick=()=>markWorks(t);actions.append(like);root.append(actions);
+ const nav=document.createElement('div');nav.className='recommend-nav';const prev=document.createElement('button');prev.className='secondary';prev.textContent='← Forrige';prev.disabled=suggestionIndex===0;prev.onclick=()=>{suggestionIndex--;renderSuggestion()};const counter=document.createElement('span');counter.textContent=(suggestionIndex+1)+' av '+suggestionTracks.length;const next=document.createElement('button');next.className='secondary';next.textContent='Neste →';next.disabled=suggestionIndex===suggestionTracks.length-1;next.onclick=()=>{suggestionIndex++;renderSuggestion()};nav.append(prev,counter,next);root.append(nav)
+}
+async function loadSuggestions(track=currentTrack){
+ const artist=track?.artists?.[0]?.name||$('query').value.trim();if(!artist){suggestionStatus('Søk etter en artist eller spill en sang først.');return}
+ suggestionStatus('Henter forslag fra '+artist+' …');$('loadSuggestions').disabled=true;
+ try{const d=await api('search?'+new URLSearchParams({q:'artist:"'+artist+'"',type:'track',limit:'10'}));suggestionTracks=(d.tracks?.items||[]).filter(x=>x.uri!==track?.uri);suggestionIndex=0;renderSuggestion();suggestionStatus(suggestionTracks.length?'Andre låter av '+artist+'. Bla videre for å utforske.':'Fant ingen flere sanger av '+artist+'.')}
+ catch(e){suggestionStatus('Forslag kunne ikke lastes: '+e.message)}finally{$('loadSuggestions').disabled=false}
+}
+
+/* ReCo – independent personal collection */
+const LIBKEY='muli_personal_v2';
+let library={albums:[],rooms:['Stua'],favorites:[]},libraryView='all',activeRoom='Stua',shopAlbums=[],detailAlbum=null,detailRequest=0;
+try{const data=JSON.parse(localStorage.getItem(LIBKEY)||'null');if(data&&Array.isArray(data.albums)){library={albums:data.albums.filter(a=>a&&typeof a.id==='string'),rooms:Array.isArray(data.rooms)?data.rooms:['Stua'],favorites:Array.isArray(data.favorites)?data.favorites:[]}}}catch(e){}
+if(!library.rooms.includes('Stua'))library.rooms.unshift('Stua');
+const WALL_TOP_KEY='reco_wall_top_three_v1';
+let wallTopThree=[null,null,null],wallPickingSlot=null;
+try{const saved=JSON.parse(localStorage.getItem(WALL_TOP_KEY)||'[]');if(Array.isArray(saved))wallTopThree=Array.from({length:3},(_,i)=>typeof saved[i]==='string'&&library.albums.some(a=>a.id===saved[i])?saved[i]:null)}catch(e){}
+function saveWallTopThree(){try{localStorage.setItem(WALL_TOP_KEY,JSON.stringify(wallTopThree))}catch(e){}}
+function assignWallRecord(slot,albumId){wallTopThree=wallTopThree.map((id,i)=>i!==slot&&id===albumId?null:id);wallTopThree[slot]=albumId;saveWallTopThree();renderWallTopThree()}
+function renderWallTopThree(){
+ const shelf=$('wallTopThree');if(!shelf)return;shelf.replaceChildren();
+ wallTopThree.forEach((id,index)=>{
+  const album=library.albums.find(a=>a.id===id),wrap=document.createElement('div');wrap.className='wall-record-wrap';
+  const slot=document.createElement('button');slot.type='button';slot.className='wall-record-slot'+(album?'':' is-empty');slot.setAttribute('aria-label',album?'Ta ned '+album.name+' fra veggplass '+(index+1):'Velg album til veggplass '+(index+1));
+  if(album){const img=document.createElement('img');img.src=album.image||'';img.alt=album.name+' av '+album.artist;slot.append(img)}
+  else{const label=document.createElement('span');label.className='wall-record-empty';label.innerHTML='<b>＋</b>Ledig plass';slot.append(label)}
+  slot.onclick=()=>{if(!album){openRoomLibrary(index);return}wallTopThree[index]=null;saveWallTopThree();renderWallTopThree();roomSelectAlbum(album);closeRoomLibrary();openRoomHome()};
+  wrap.append(slot);
+  if(album){const edit=document.createElement('button');edit.type='button';edit.className='wall-record-edit';edit.textContent='✎';edit.setAttribute('aria-label','Bytt album på veggplass '+(index+1));edit.onclick=e=>{e.stopPropagation();openRoomLibrary(index)};wrap.append(edit)}
+  shelf.append(wrap);
+ });
+}
+function saveLibrary(){wallTopThree=wallTopThree.map(id=>library.albums.some(a=>a.id===id)?id:null);saveWallTopThree();renderWallTopThree();try{localStorage.setItem(LIBKEY,JSON.stringify(library))}catch(e){personalNote('Kunne ikke lagre samlingen på denne enheten.')}}
+function personalNote(message){$('personalMessage').textContent=message}
+function cleanAlbum(a){return{id:String(a.id),uri:String(a.uri||'spotify:album:'+a.id),name:String(a.name||''),artist:(a.artists||[]).map(x=>x.name).join(', '),artistId:a.artists?.[0]?.id||'',label:a.label||'',image:a.images?.[0]?.url||'',year:String(a.release_date||'').slice(0,4),type:a.album_type||'album',added:Date.now(),rooms:['Stua']}}
+
+/* The record store is independent from the album currently displayed at home. */
+const SHOP_WISH_KEY='muli_shop_wishlist';
+let shopWishlist=[];
+try{const stored=JSON.parse(localStorage.getItem(SHOP_WISH_KEY)||'[]');if(Array.isArray(stored))shopWishlist=stored}catch(e){}
+let shopWishlistOnly=false,shopPreviewAlbum=null,shopPreviewActive=false;
+function shopAddToCollection(album){
+ if(!library.albums.some(a=>a.id===album.id)){
+  library.albums.push({...album,rooms:['Stua'],added:Date.now()});saveLibrary();renderLibrary();
+ }
+ $('shopPreviewStatus').textContent='«'+album.name+'» er lagt i platesamlingen din.';
+ shopRenderResults();
+}
+function shopTakeHome(album){
+ shopAddToCollection(album);
+ libraryView='all';renderLibrary();setRoomAlbum(library.albums.find(a=>a.id===album.id)||album);
+ focusStage('listening',true);openRoomHome();playAlbum(album);
+}
+function shopSaveWishlist(){localStorage.setItem(SHOP_WISH_KEY,JSON.stringify(shopWishlist));$('shopWishlistCount').textContent=shopWishlist.length}
+function shopAlbumCard(album){
+ const card=document.createElement('div');card.className='shop-record';
+ const img=document.createElement('img');img.src=album.image||'';img.alt='Omslag: '+album.name;img.loading='lazy';
+ const title=document.createElement('strong');title.textContent=album.name;
+ const artist=document.createElement('small');artist.textContent=album.artist;
+ const actions=document.createElement('div');actions.className='shop-record-actions';
+ const listen=document.createElement('button');listen.type='button';listen.textContent=shopPreviewActive&&shopPreviewAlbum?.id===album.id?'Ⅱ Stopp':'▶ Lytt';
+ listen.onclick=()=>shopListen(album);
+ const wish=document.createElement('button');wish.type='button';wish.textContent=shopWishlist.some(a=>a.id===album.id)?'♥':'♡';wish.setAttribute('aria-label','Ønskeliste');
+ wish.onclick=()=>{shopWishlist=shopWishlist.some(a=>a.id===album.id)?shopWishlist.filter(a=>a.id!==album.id):[...shopWishlist,album];shopSaveWishlist();shopRenderResults()};
+ const add=document.createElement('button');add.type='button';add.textContent=library.albums.some(a=>a.id===album.id)?'I samlingen':'＋ Legg til';
+ add.disabled=library.albums.some(a=>a.id===album.id);add.onclick=()=>shopAddToCollection(album);
+ const takeHome=document.createElement('button');takeHome.type='button';takeHome.textContent='▶ Ta med hjem';takeHome.onclick=()=>shopTakeHome(album);
+ actions.append(listen,wish,add,takeHome);card.append(img,title,artist,actions);return card;
+}
+function shopRenderResults(){
+ const items=shopWishlistOnly?shopWishlist:shopAlbums;
+ $('shopGrid').replaceChildren(...items.map(shopAlbumCard));
+ $('shopWishlistToggle').classList.toggle('active',shopWishlistOnly);
+ $('shopWishlistCount').textContent=shopWishlist.length;
+}
+async function shopListen(album){
+ if(!deviceId){$('shopPreviewStatus').textContent='Koble til Spotify Premium via forsterkeren i lytterommet først.';return}
+ try{
+  if(shopPreviewActive&&shopPreviewAlbum?.id===album.id){
+   await api('me/player/pause?device_id='+encodeURIComponent(deviceId),{method:'PUT'});
+   shopPreviewActive=false;shopPreviewAlbum=null;
+   $('shopPreviewStatus').textContent='Forhåndslytting stoppet.';
+  }else{
+   await api('me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({context_uri:album.uri,offset:{position:0},position_ms:0})});
+   shopPreviewAlbum=album;shopPreviewActive=true;
+   $('shopPreviewStatus').textContent='Prøvelytter: '+album.name+' · '+album.artist;
+  }
+  shopRenderResults();
+ }catch(e){$('shopPreviewStatus').textContent='Kunne ikke forhåndslytte: '+e.message}
+}
+$('shopWishlistToggle').onclick=()=>{shopWishlistOnly=true;shopRenderResults()};
+$('shopAllToggle').onclick=()=>{shopWishlistOnly=false;shopRenderResults()};
+$('shopBackRoom').onclick=async()=>{if(shopPreviewActive){try{await api('me/player/pause?device_id='+encodeURIComponent(deviceId),{method:'PUT'})}catch(e){}shopPreviewActive=false;shopPreviewAlbum=null}libraryView='all';renderLibrary();openRoomHome();shopRenderResults()};
+shopSaveWishlist();
+
+function albumCard(album,where){const btn=document.createElement('button');btn.className='album-card';btn.type='button';const img=document.createElement('img');img.src=album.image;img.alt='Omslag: '+album.name;img.loading='lazy';const title=document.createElement('strong');title.textContent=album.name;const sub=document.createElement('small');sub.textContent=album.artist;title.className='album-label';sub.className='album-label';btn.append(img,title,sub);btn.onclick=()=>showAlbum(album,where);return btn}
+function sortedAlbums(items){const mode=$('albumSort').value;return [...items].sort((a,b)=>mode==='recent'?b.added-a.added:mode==='year'?String(a.year||'').localeCompare(String(b.year||'')):String(mode==='title'?a.name:mode==='label'?a.label||'':a.artist).localeCompare(String(mode==='title'?b.name:mode==='label'?b.label||'':b.artist),'nb'))}
+
+/* Collection display settings, kept on this device */
+const COLPREF='muli_collection_display';
+let collectionPrefs={labels:true,cols:3,rows:3};
+try{collectionPrefs={...collectionPrefs,...JSON.parse(localStorage.getItem(COLPREF)||'{}')}}catch(e){}
+function applyCollectionPrefs(){
+ const grid=$('albumGrid');grid.style.setProperty('--cols',Math.max(1,Math.min(4,+collectionPrefs.cols||3)));grid.style.setProperty('--rows',Math.max(1,Math.min(3,+collectionPrefs.rows||3)));
+ grid.classList.toggle('hide-labels',!collectionPrefs.labels);
+}
+$('collectionMenuButton').onclick=()=>{const open=$('collectionMenu').classList.toggle('hidden');$('collectionMenuButton').setAttribute('aria-expanded',String(!open))};
+$('showAlbumLabels').checked=!!collectionPrefs.labels;$('gridCols').value=String(collectionPrefs.cols);$('gridRows').value=String(collectionPrefs.rows);
+function saveCollectionPrefs(){collectionPrefs={labels:$('showAlbumLabels').checked,cols:+$('gridCols').value,rows:+$('gridRows').value};localStorage.setItem(COLPREF,JSON.stringify(collectionPrefs));applyCollectionPrefs()}
+['showAlbumLabels','gridCols','gridRows'].forEach(id=>$(id).addEventListener('change',saveCollectionPrefs));
+$('albumSort').addEventListener('change',renderLibrary);
+
+/* Spotify discography: full releases, albums before singles, direct play and add. */
+let discographyRequest=0;
+$('closeDiscography').onclick=()=>{$('discographyPanel').classList.add('hidden');focusStage('listening',true)};
+$('openDiscography').onclick=showDiscography;
+let discographyTouchY=null;
+$('listeningRoom').addEventListener('touchstart',e=>{if(e.touches.length===1)discographyTouchY=e.touches[0].clientY},{passive:true});
+$('listeningRoom').addEventListener('touchend',e=>{if(discographyTouchY===null||!roomAlbum)return;const distance=discographyTouchY-e.changedTouches[0].clientY;discographyTouchY=null;if(distance>85&&!document.body.classList.contains('sleeve-idle'))showDiscography()},{passive:true});
+
+let discographyState=null;
+async function showDiscography(){
+ if(!roomAlbum)return;
+ const album=roomAlbum,request=++discographyRequest,panel=$('discographyPanel'),grid=$('discographyAlbums');
+ discographyState={request,artistId:album.artistId||'',album,offset:0,seen:new Set(),loaded:0,hasMore:true,loading:false};
+ $('discographyTitle').textContent='Diskografi · '+album.artist.split(',')[0];
+ $('discographyStatus').textContent='Henter de første ti utgivelsene …';
+ grid.replaceChildren();panel.classList.remove('hidden');
+ let more=$('discographyMore');
+ if(!more){more=document.createElement('button');more.id='discographyMore';more.className='secondary';more.textContent='Hent flere (10 neste)';panel.append(more)}
+ more.classList.add('hidden');more.onclick=()=>loadMoreDiscography();
+ panel.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  if(!discographyState.artistId){
+   const data=await api('albums/'+encodeURIComponent(album.id));
+   if(request!==discographyRequest)return;
+   discographyState.artistId=data.artists?.[0]?.id||'';
+  }
+  if(!discographyState.artistId)throw Error('Fant ikke artist-ID');
+  await loadMoreDiscography();
+ }catch(e){if(request===discographyRequest)$('discographyStatus').textContent='Kunne ikke hente diskografien: '+e.message}
+}
+async function loadMoreDiscography(){
+ const state=discographyState;
+ if(!state||state.request!==discographyRequest||state.loading||!state.hasMore)return;
+ state.loading=true;
+ const more=$('discographyMore'),grid=$('discographyAlbums');
+ more.disabled=true;more.textContent='Henter …';
+ try{
+  const data=await api('artists/'+encodeURIComponent(state.artistId)+'/albums?'+new URLSearchParams({include_groups:'album,single',limit:'10',offset:String(state.offset)}));
+  if(state!==discographyState||state.request!==discographyRequest)return;
+  const items=data.items||[];
+  state.offset+=items.length;state.hasMore=!!data.next&&items.length>0;
+  const unique=items.filter(x=>{
+   const key=x.name.toLocaleLowerCase('nb')+'|'+String(x.release_date||'').slice(0,4)+'|'+x.album_type;
+   if(state.seen.has(key))return false;
+   state.seen.add(key);return true;
+  });
+  unique.sort((a,b)=>(a.album_type==='single')-(b.album_type==='single')||String(b.release_date||'').localeCompare(String(a.release_date||'')));
+  for(const item of unique){
+   const entry=cleanAlbum(item),card=document.createElement('div');card.className='discography-card';
+   card.dataset.kind=item.album_type==='single'?'single':'album';
+   const open=albumCard(entry,'discography');open.querySelector('small').textContent=entry.year||entry.artist;
+   const actions=document.createElement('div');actions.className='discography-actions';
+   const play=document.createElement('button');play.textContent='▶';play.setAttribute('aria-label','Spill '+entry.name);
+   play.onclick=()=>{setRoomAlbum(entry);playAlbum(entry);document.body.classList.add('sleeve-idle');$('immersiveRoom').setAttribute('aria-hidden','false')};
+   const add=document.createElement('button');add.textContent=library.albums.some(x=>x.id===entry.id)?'✓':'＋';add.disabled=library.albums.some(x=>x.id===entry.id);add.setAttribute('aria-label','Legg '+entry.name+' i samlingen');
+   add.onclick=()=>{if(library.albums.some(x=>x.id===entry.id))return;library.albums.push(entry);saveLibrary();renderLibrary();add.textContent='✓';add.disabled=true};
+   actions.append(play,add);card.append(open,actions);
+   const firstSingle=[...grid.children].find(x=>x.dataset.kind==='single');
+   if(card.dataset.kind==='album'&&firstSingle)grid.insertBefore(card,firstSingle);
+   else grid.append(card);
+  }
+  state.loaded+=unique.length;
+  $('discographyStatus').textContent=state.loaded+' utgivelser vist · album før singler';
+  more.classList.toggle('hidden',!state.hasMore);
+ }catch(e){if(state===discographyState){$('discographyStatus').textContent='Kunne ikke hente flere utgivelser: '+e.message;more.classList.remove('hidden')}}
+ finally{if(state===discographyState){state.loading=false;more.disabled=false;more.textContent='Hent flere (10 neste)'}}
+}
+
+function renderLibrary(){applyCollectionPrefs();$('collectionTransfer').classList.toggle('hidden',libraryView!=='rooms');$('listeningRoom').classList.toggle('hidden',libraryView==='shop'&&!roomAlbum);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===libraryView));$('collectionPanel').classList.toggle('hidden',libraryView==='shop');$('shopPanel').classList.toggle('hidden',libraryView!=='shop');$('roomControls').classList.toggle('hidden',libraryView!=='rooms');const headings={all:'Mine plater',favorites:'Mine favorittplater',rooms:'Mine rom'};$('collectionHeading').textContent=libraryView==='rooms'?activeRoom:headings[libraryView]||'Mine plater';$('roomList').replaceChildren();library.rooms.forEach(room=>{const b=document.createElement('button');b.className=room===activeRoom?'':'secondary';b.textContent=room;b.onclick=()=>{activeRoom=room;renderLibrary()};$('roomList').append(b)});let items=library.albums;if(libraryView==='favorites')items=items.filter(a=>library.favorites.includes(a.id));if(libraryView==='rooms')items=items.filter(a=>(a.rooms||[]).includes(activeRoom));$('collectionCount').textContent=items.length+' plater';$('albumGrid').replaceChildren(...sortedAlbums(items).map(a=>albumCard(a,'collection')));$('collectionEmpty').textContent=items.length?'':libraryView==='all'?'Samlingen din er tom. Gå til Platebutikken og finn din første plate.':libraryView==='favorites'?'Åpne en plate og trykk ♥ Favoritt for å legge den her.':'Ingen plater i dette rommet ennå.'}
+function showAlbum(album,where){$('discographyPanel').classList.add('hidden');setRoomAlbum(album);detailAlbum=album;if(where!=='room'){detailRequest++;$('albumDetail').classList.add('hidden');$('artistBio').classList.add('hidden');if(libraryView==='shop'){$('listeningRoom').classList.remove('hidden')}requestAnimationFrame(()=>{focusStage('listening',true);setTimeout(()=>resetSleeveTimer(),900)});return;}const saved=library.albums.find(a=>a.id===album.id);const panel=$('albumDetail');panel.classList.remove('hidden');panel.replaceChildren();const wrap=document.createElement('div');wrap.className='album-detail';const cover=document.createElement('img');cover.src=album.image;cover.alt='Omslag: '+album.name;const info=document.createElement('div');info.className='album-detail-info';const heading=document.createElement('h2');heading.textContent=album.name;const by=document.createElement('p');by.textContent=album.artist+(album.year?' · '+album.year:'');const actions=document.createElement('div');actions.className='album-actions';
+function action(label,fn,secondary=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary';b.onclick=fn;actions.append(b);return b}
+action('▶ Spill hele albumet',()=>playAlbum(album));
+if(!saved)action('＋ Legg i samlingen',()=>{library.albums.push({...album,rooms:['Stua'],added:Date.now()});saveLibrary();renderLibrary();showAlbum(album,where);personalNote('«'+album.name+'» er lagt i samlingen.')});
+else{action(library.favorites.includes(album.id)?'♥ Fjern favoritt':'♡ Favoritt',()=>{library.favorites=library.favorites.includes(album.id)?library.favorites.filter(id=>id!==album.id):[...library.favorites,album.id];saveLibrary();renderLibrary();showAlbum(album,where)});action('Fjern fra samlingen',()=>{if(!confirm('Vil du fjerne «'+album.name+'» fra samlingen?'))return;library.albums=library.albums.filter(a=>a.id!==album.id);library.favorites=library.favorites.filter(id=>id!==album.id);saveLibrary();renderLibrary();panel.classList.add('hidden')},true)}
+if(saved){const editor=document.createElement('div');editor.className='wall-editor';const label=document.createElement('span');label.className='wall-editor-label';label.textContent='Mine topp 3 på veggen';editor.append(label);for(let i=0;i<3;i++){const b=document.createElement('button');b.type='button';b.className=wallTopThree[i]===album.id?'':'secondary';b.textContent=wallTopThree[i]===album.id?'✓ På vegg '+(i+1):'Sett på vegg '+(i+1);b.onclick=()=>{if(wallTopThree[i]===album.id){wallTopThree[i]=null;saveWallTopThree();renderWallTopThree()}else assignWallRecord(i,album.id);showAlbum(album,where)};editor.append(b)}editor.style.flexBasis="100%";actions.append(editor)}
+action('Legg tilbake',()=>panel.classList.add('hidden'),true);
+info.append(heading,by,actions);
+if(saved){const caption=document.createElement('p');caption.className='small';caption.textContent='Hvor vil du ha denne platen? Du kan velge flere rom.';info.append(caption);library.rooms.forEach(room=>{const chip=document.createElement('label');chip.className='room-chip';const cb=document.createElement('input');cb.type='checkbox';cb.checked=(saved.rooms||[]).includes(room);cb.onchange=()=>{saved.rooms=cb.checked?[...new Set([...(saved.rooms||[]),room])]:(saved.rooms||[]).filter(x=>x!==room);saveLibrary();renderLibrary()};chip.append(cb,document.createTextNode(room));info.append(chip)})}
+wrap.append(cover,info);panel.append(wrap);const tracksPanel=document.createElement('div');tracksPanel.className='album-tracklist';panel.append(tracksPanel);loadAlbumTracks(album,tracksPanel,++detailRequest);focusStage('details',true)}
+
+async function loadAlbumTracks(album,container,requestId){
+ const heading=document.createElement('h3');heading.textContent='Spor på albumet';const msg=document.createElement('p');msg.className='small';msg.textContent='Henter sporlisten …';container.append(heading,msg);
+ try{
+  const all=[];let next='albums/'+encodeURIComponent(album.id)+'/tracks?limit=50';
+  while(next&&all.length<500){
+   const page=await api(next);all.push(...(page.items||[]));
+   next=page.next?new URL(page.next).pathname.replace(/^\/v1\//,'')+new URL(page.next).search:null;
+  }
+  if(requestId!==detailRequest||detailAlbum?.id!==album.id||!container.isConnected)return;
+  msg.remove();if(!all.length){const empty=document.createElement('p');empty.textContent='Ingen spor funnet.';container.append(empty);return}
+  let disc=0;
+  all.forEach((track,index)=>{
+   if(track.disc_number!==disc){disc=track.disc_number;if(all.some(t=>t.disc_number!==disc)){const label=document.createElement('div');label.className='disc-heading';label.textContent='Plate '+disc;container.append(label)}}
+   const row=document.createElement('button');row.type='button';row.className='album-track';row.title='Spill '+track.name;
+   const number=document.createElement('span');number.className='number';number.textContent=track.track_number;
+   const name=document.createElement('span');name.className='song-name';name.textContent=track.name;
+   const duration=document.createElement('span');duration.className='duration';const seconds=Math.floor((track.duration_ms||0)/1000);duration.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+   row.append(number,name,duration);row.onclick=()=>playAlbum(album,index);container.append(row)
+  });
+ }catch(e){if(requestId===detailRequest&&container.isConnected)msg.textContent='Kunne ikke hente sporlisten: '+e.message}
+}
+
+async function playAlbum(album,position=0){
+ setRoomAlbum(album);
+ if(!deviceId){personalNote('Koble til Spotify Premium og vent til spilleren er klar.');$('settings').classList.remove('hidden');return}
+ const request=++albumSwitchToken;albumSwitchPending=album.id;playConfirmationDeadline=Date.now()+10000;
+ clearTimeout(playConfirmationTimer);roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Venter på Spotify …');
+ $('roomPlay').textContent='…';$('roomPlay').disabled=true;
+ try{
+  personalNote('Setter på «'+album.name+'» …');
+  await api('me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({context_uri:album.uri,offset:{position},position_ms:0})});
+  if(request!==albumSwitchToken)return;
+  $('roomNow').textContent=album.name+' · '+album.artist;$('nowTitle').textContent=album.name;$('nowArtist').textContent=album.artist;$('toggle').disabled=false;
+  personalNote('Kommando sendt. Venter på bekreftelse fra Spotify …');
+  playConfirmationTimer=setTimeout(()=>{if(albumSwitchPending===album.id){albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Spotify bekreftet ikke avspillingen. Trykk spill av igjen.');$('roomPlay').textContent='▶';$('toggle').textContent='▶';personalNote('Spotify svarte ikke med avspillingsstatus for «'+album.name+'».');}},10000);
+ }catch(e){
+  if(request===albumSwitchToken){clearTimeout(playConfirmationTimer);albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Avspilling feilet: '+e.message);personalNote('Avspilling feilet: '+e.message);$('roomPlay').textContent='▶'}
+ }finally{if(request===albumSwitchToken)$('roomPlay').disabled=false}
+}
+
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{libraryView=b.dataset.view;$('albumDetail').classList.add('hidden');renderLibrary();if(libraryView==='shop'){loadSpotifyTips();focusStage('shop',true)}else focusStage('collection',true)}));
+$('albumSort').onchange=renderLibrary;
+$('addRoom').onclick=()=>{const room=$('roomName').value.trim();if(!room||library.rooms.some(r=>r.toLowerCase()===room.toLowerCase()))return;library.rooms.push(room);activeRoom=room;$('roomName').value='';saveLibrary();renderLibrary()};
+$('albumSearchForm').onsubmit=async e=>{e.preventDefault();const q=$('albumQuery').value.trim();if(!q)return;$('albumSearchStatus').textContent='Søker etter plater …';try{const d=await api('search?'+new URLSearchParams({q,type:'album',limit:'10'}));shopAlbums=(d.albums?.items||[]).map(cleanAlbum);shopWishlistOnly=false;$('shopGrid').replaceChildren(...shopAlbums.map(a=>shopAlbumCard(a)));$('albumSearchStatus').textContent=shopAlbums.length+' album funnet.'}catch(err){$('albumSearchStatus').textContent=err.message}};
+$('exportCollection').onclick=()=>{const blob=new Blob([JSON.stringify({version:2,exported:new Date().toISOString(),...library},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='reco-platesamling.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+
+$('importCollection').onclick=()=>$('importCollectionFile').click();
+$('importCollectionFile').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw Error('Filen er for stor (maks 5 MB).');
+  const data=JSON.parse(await file.text());
+  if(!data||!Array.isArray(data.albums)||!Array.isArray(data.rooms)||!Array.isArray(data.favorites))throw Error('Dette er ikke en gyldig ReCo-samlingsfil.');
+  if(data.albums.length>5000||data.rooms.length>200)throw Error('Samlingen er større enn importgrensen.');
+  const albums=data.albums.map(a=>{
+   if(!a||typeof a.id!=='string'||!/^[a-zA-Z0-9]{22}$/.test(a.id)||typeof a.name!=='string'||typeof a.artist!=='string')throw Error('Filen inneholder ugyldige albumdata.');
+   return{id:a.id,uri:'spotify:album:'+a.id,name:a.name.slice(0,300),artist:a.artist.slice(0,300),image:typeof a.image==='string'&&a.image.startsWith('https://i.scdn.co/')?a.image:'',year:String(a.year||'').slice(0,4),type:String(a.type||'album').slice(0,30),added:Number.isFinite(a.added)?a.added:Date.now(),rooms:Array.isArray(a.rooms)?a.rooms.filter(x=>typeof x==='string').map(x=>x.slice(0,45)).slice(0,200):['Stua']}
+  });
+  const uniqueAlbums=[...new Map(albums.map(a=>[a.id,a])).values()];
+  const rooms=[...new Set(['Stua',...data.rooms.filter(x=>typeof x==='string').map(x=>x.trim().slice(0,45)).filter(Boolean),...uniqueAlbums.flatMap(a=>a.rooms)])].slice(0,200);
+  const ids=new Set(uniqueAlbums.map(a=>a.id));
+  const favorites=[...new Set(data.favorites.filter(x=>typeof x==='string'&&ids.has(x)))];
+  const merge=confirm('Importer '+uniqueAlbums.length+' plater?\n\nOK: Legg til i eksisterende samling (anbefalt).\nAvbryt: Ikke importer.');
+  if(!merge)return;
+  const byId=new Map(library.albums.map(a=>[a.id,a]));
+  for(const album of uniqueAlbums){const existing=byId.get(album.id);if(existing){existing.rooms=[...new Set([...(existing.rooms||[]),...album.rooms])]}else byId.set(album.id,album)}
+  library.albums=[...byId.values()];library.rooms=[...new Set([...library.rooms,...rooms])];library.favorites=[...new Set([...library.favorites,...favorites])];
+  saveLibrary();renderLibrary();personalNote('Import fullført: '+uniqueAlbums.length+' plater lest inn. Samlingen har nå '+library.albums.length+' plater.');
+ }catch(err){personalNote('Import mislyktes: '+err.message)}
+ finally{e.target.value=''}
+};
+
+
+/* Listening room state: CD is the default until a different player is saved */
+const DECK_KEY='muli_player_type';
+let deckType='cd',roomPlaying=false,roomAlbum=null,playingAlbumId=null,albumSwitchToken=0,albumSwitchPending=null,playConfirmationTimer=null,playConfirmationDeadline=0;
+try{const stored=localStorage.getItem(DECK_KEY);if(['lp','cd','cassette'].includes(stored))deckType=stored}catch(e){}
+function renderDeck(){
+ const deck=$('roomDeck');deck.className='deck deck-'+deckType+' hidden'+(roomPlaying?' playing':'');const mini=$('miniDeck');mini.className='mini-deck mini-'+deckType+(roomPlaying?' playing':'');
+ const lp='<div class="vinyl"><div class="vinyl-label">ReCo</div></div><div class="tonearm"></div>';
+ const cd='<div class="cd-slot"><div class="cd-disc"></div></div>';
+ const cassette='<div class="cassette-body"><div class="cassette-window"><div class="cassette-reel"></div><div class="cassette-reel"></div></div></div>';
+ deck.innerHTML=deckType==='lp'?lp:deckType==='cd'?cd:cassette;
+ deck.setAttribute('aria-label',deckType==='lp'?'LP-spiller':deckType==='cd'?'CD-spiller':'Kassettspiller');
+ 
+}
+function updateRoomSaveButton(){const b=$('saveRoomAlbum');if(!b)return;const saved=!!roomAlbum&&library.albums.some(a=>a.id===roomAlbum.id);b.classList.toggle('hidden',!roomAlbum||saved);b.disabled=!roomAlbum||saved}
+$('saveRoomAlbum').onclick=()=>{if(!roomAlbum||library.albums.some(a=>a.id===roomAlbum.id))return;const a={...roomAlbum,rooms:['Stua'],added:Date.now()};library.albums.push(a);saveLibrary();renderLibrary();updateRoomSaveButton();personalNote('«'+a.name+'» er lagt i platesamlingen.')};
+function setRoomAlbum(album){
+ if(!album)return;roomAlbum=album;$('immersiveCover').src=album.image||'';renderDeck();updateRoomSaveButton();$('roomPlay').disabled=false;$('roomPlay').textContent=playingAlbumId===album.id&&roomPlaying?'Ⅱ':'▶';$('roomToggle').disabled=false;$('roomToggle').textContent=roomPlaying?'Ⅱ':'▶';
+ $('roomAlbumTitle').textContent=album.name+' · '+album.artist;
+ $('roomCoverImage').src=album.image||'';
+ $('roomCoverImage').classList.toggle('hidden',!album.image);
+ $('roomCoverPlaceholder').classList.toggle('hidden',!!album.image);
+}
+function syncRoomPlayer(paused,track){
+ if(albumSwitchPending){
+  const requested=albumSwitchPending;
+  if(!paused&&track?.album?.id===requested){clearTimeout(playConfirmationTimer);playConfirmationTimer=null;playingAlbumId=requested;albumSwitchPending=null;}
+  else if(Date.now()<playConfirmationDeadline)return;
+  else{clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');roomApplyPlayback('Spotify bekreftet ikke avspillingen. Trykk spill av igjen.');return;}
+ }
+ ambientSpotifyPlaying=!paused;ambientApply();
+ roomPlaying=!paused;document.body.classList.toggle('music-paused',paused);document.body.classList.toggle('room-music-playing',!paused);if($('immersiveTurntable')){$('immersiveTurntable').classList.toggle('is-playing',!paused);$('turntableLabel').textContent=paused?'▶ Spill plate':'Ⅱ Pause';}$('immersiveCoverToggle').setAttribute('aria-label',paused?'Spill av':'Pause');renderDeck();$('roomPlay').textContent=roomPlaying&&playingAlbumId===roomAlbum?.id?'Ⅱ':'▶';
+ $('roomToggle').textContent=paused?'▶':'Ⅱ';
+ $('roomToggle').disabled=false;$('roomPrevious').disabled=false;$('roomNext').disabled=false;
+ if(track){if(!albumSwitchPending||track.album?.id===albumSwitchPending)playingAlbumId=track.album?.id||playingAlbumId;$('roomNow').textContent=track.name+' · '+track.artists.map(a=>a.name).join(', ')}if(typeof roomApplyPlayback==='function')roomApplyPlayback();
+}
+
+$('roomCover').onclick=()=>{if(roomAlbum)playSelectedOrToggle();else focusStage('collection',true)};
+$('openTracklist').onclick=()=>{if(roomAlbum){$('artistBio').classList.add('hidden');showAlbum(roomAlbum,'room')}};
+$('openArtistBio').onclick=showArtistBio;
+$('roomPlay').onclick=()=>{if(!roomAlbum)return;clearTimeout(sleeveTimer);document.body.classList.add('sleeve-idle');$('immersiveRoom').setAttribute('aria-hidden','false');if(playingAlbumId!==roomAlbum.id||!roomPlaying)playAlbum(roomAlbum)};
+$('roomPrevious').onclick=()=>$('previousTrack').click();
+$('roomToggle').onclick=()=>{if(!roomAlbum){personalNote('Velg en plate fra samlingen først.');return}if(playingAlbumId===roomAlbum.id&&deviceId){$('toggle').click()}else playAlbum(roomAlbum)};
+$('roomNext').onclick=()=>$('nextTrack').click();
+renderDeck();
+
+/* The fixed hi-fi dock is the primary playback control. */
+function playSelectedOrToggle(){
+ if(albumSwitchPending)return;
+ if(roomAlbum&&playingAlbumId!==roomAlbum.id){playAlbum(roomAlbum);return}
+ if(roomAlbum&&playingAlbumId===null){playAlbum(roomAlbum);return}
+ if(!deviceId){personalNote('Koble til Spotify under Innstillinger for å spille albumet.');$('settings').classList.remove('hidden');$('settings').scrollIntoView({behavior:'smooth'});return}
+ if(player)player.togglePlay().catch(e=>personalNote(e.message));
+}
+$('toggle').onclick=playSelectedOrToggle;
+
+
+/* Artist reading room: Wikipedia summary, separate from Spotify playback. */
+let bioRequest=0;
+async function showArtistBio(){
+ if(!roomAlbum)return;
+ const album=roomAlbum,request=++bioRequest,artist=album.artist.split(',')[0].trim();
+ const panel=$('artistBio');panel.replaceChildren();panel.classList.remove('hidden');$('albumDetail').classList.add('hidden');
+ const heading=document.createElement('h2');heading.textContent=artist;
+ const info=document.createElement('p');info.textContent='Leter etter artistens historie …';
+ const sources=document.createElement('div');
+ const back=document.createElement('button');back.className='secondary';back.textContent='← Tilbake til avspillingsrommet';back.onclick=()=>{panel.classList.add('hidden');focusStage('listening',true)};
+ panel.append(heading,info,sources,back);focusStage('bio',true);
+ const addLink=(url,label)=>{const el=document.createElement('a');el.href=url;el.target='_blank';el.rel='noopener noreferrer';el.textContent=label;sources.append(el)};
+ let found=false;
+ for(const lang of ['no','en','de','fr','es','it','pt','sv','nl','ja']){
+  if(request!==bioRequest||roomAlbum?.id!==album.id)return;
+  try{
+   const q=new URLSearchParams({action:'query',generator:'search',gsrsearch:'intitle:"'+artist+'"',gsrlimit:'4',prop:'extracts|info',exintro:'1',explaintext:'1',inprop:'url',format:'json',origin:'*'});
+   const res=await fetch('https://'+lang+'.wikipedia.org/w/api.php?'+q);
+   if(!res.ok)continue;
+   const data=await res.json();
+   const pages=Object.values(data.query?.pages||{}).filter(p=>p.extract&&p.extract.length>110);
+   const page=pages.find(p=>p.title.toLocaleLowerCase()===artist.toLocaleLowerCase())||pages.find(p=>p.title.toLocaleLowerCase().includes(artist.toLocaleLowerCase()));
+   if(!page)continue;
+   if(request!==bioRequest||roomAlbum?.id!==album.id)return;
+   info.textContent=page.extract;
+   addLink(page.fullurl||'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(page.title),'Les mer på Wikipedia ('+lang.toUpperCase()+')');
+   found=true;break;
+  }catch(e){}
+ }
+ if(request!==bioRequest||roomAlbum?.id!==album.id)return;
+ if(!found){
+  info.textContent='Fant ingen passende biografi på Wikipedia. Du kan lete videre på AllMusic.';
+  addLink('https://www.allmusic.com/search/artists/'+encodeURIComponent(artist),'Søk etter '+artist+' på AllMusic');
+ }
+}
+
+let tipsLoaded=false;
+async function loadSpotifyTips(){
+ const grid=$('tipsGrid'),label=$('tipsStatus');
+ if(!auth){label.textContent='Koble til Spotify under Innstillinger for å få tips.';return}
+ if(!library.albums.length){label.textContent='Legg til noen plater først, så finner vi musikk fra beslektede artistsøk.';return}
+ label.textContent='Ser etter flere album …';$('refreshTips').disabled=true;
+ try{
+  const artists=[...new Set(library.albums.map(a=>a.artist.split(',')[0].trim()).filter(Boolean))].slice(0,5);
+  const candidates=[];
+  for(const artist of artists){
+   const data=await api('search?'+new URLSearchParams({q:'artist:"'+artist+'"',type:'album',limit:'10'}));
+   candidates.push(...(data.albums?.items||[]).map(cleanAlbum))
+  }
+  const owned=new Set(library.albums.map(a=>a.id));
+  const unique=[...new Map(candidates.filter(a=>!owned.has(a.id)).map(a=>[a.id,a])).values()].slice(0,20);
+  grid.replaceChildren(...unique.map(a=>shopAlbumCard(a)));
+  label.textContent=unique.length?'Flere album fra artister i samlingen din.':'Fant ingen nye album fra artistene i samlingen.';
+  tipsLoaded=true;
+ }catch(e){label.textContent='Kunne ikke hente tips: '+e.message}
+ finally{$('refreshTips').disabled=false}
+}
+$('refreshTips').onclick=loadSpotifyTips;
+
+
+/* Focused spatial navigation; scrolling remains natural for long record shelves */
+let activeStage='collection';
+let sleeveTimer=null;
+function focusStage(name,scroll=false){scroll=false;
+ const targets={collection:'collectionPanel',listening:'listeningRoom',details:'albumDetail',bio:'artistBio',shop:'shopPanel'};
+ const target=$(targets[name]);if(!target||target.classList.contains('hidden'))return;
+ activeStage=name;document.body.dataset.focus=name;if(typeof resetSleeveTimer==='function')resetSleeveTimer();
+ if(scroll){const top=Math.max(0,target.getBoundingClientRect().top+window.scrollY-85);window.scrollTo({top,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+}
+$('goListeningRoom').onclick=()=>focusStage('listening',true);
+$('goCollection').onclick=()=>focusStage('collection',true);
+if('IntersectionObserver' in window){
+ const focusObserver=new IntersectionObserver(entries=>{
+  if(Date.now()<focusLockUntil)return;
+  const visible=entries.filter(e=>e.isIntersecting&&!e.target.classList.contains('hidden'));
+  if(!visible.length)return;
+  visible.sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
+  const name=visible[0].target.dataset.stage;
+  if(name&&name!==activeStage)focusStage(name);
+ },{root:null,rootMargin:'-22% 0px -35% 0px',threshold:[0,.15,.35,.65]});
+ document.querySelectorAll('.focus-stage').forEach(el=>focusObserver.observe(el));
+}
+let focusLockUntil=0;
+const originalFocusStage=focusStage;
+focusStage=function(name,scroll=false){if(scroll)focusLockUntil=Date.now()+1800;originalFocusStage(name,scroll)};
+/* Five seconds of inactivity while viewing a selected album: show the listening room. */
+$('miniDeck').onclick=()=>{if(!roomAlbum){focusStage('listening',true);return}clearTimeout(sleeveTimer);document.body.classList.add('sleeve-idle');$('immersiveRoom').setAttribute('aria-hidden','false')};
+function resetSleeveTimer(){clearTimeout(sleeveTimer);}
+document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('sleeve-idle'))return;resetSleeveTimer()},{passive:true});
+$('immersiveCoverToggle').onclick=e=>{e.stopPropagation();roomToggleTurntable()};
+$('immersivePrevious').onclick=e=>{e.stopPropagation();roomIsLocal()?roomLocalStep(-1):player?.previousTrack().catch(err=>personalNote(err.message))};
+$('immersiveNext').onclick=e=>{e.stopPropagation();roomIsLocal()?roomLocalStep(1):player?.nextTrack().catch(err=>personalNote(err.message))};
+document.addEventListener('keydown',resetSleeveTimer);
+document.addEventListener('visibilitychange',resetSleeveTimer);
+document.addEventListener('scroll',()=>{if(!document.body.classList.contains('sleeve-idle'))resetSleeveTimer()},{passive:true});
+
+/* Independent atmosphere engine: no mixing with Spotify playback. */
+let ambientContext=null,ambientWindowOpen=false,ambientFireOn=false,ambientWeather='rain',ambientWind=null,ambientFire=null,ambientTimer=null,ambientSpotifyPlaying=false;
+function ambientInit(){
+ if(ambientContext)return;
+ ambientContext=new (window.AudioContext||window.webkitAudioContext)();
+ const buffer=ambientContext.createBuffer(1,ambientContext.sampleRate*2,ambientContext.sampleRate),samples=buffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+ const source=ambientContext.createBufferSource();source.buffer=buffer;source.loop=true;
+ const low=ambientContext.createBiquadFilter();low.type='lowpass';low.frequency.value=620;
+ ambientWind=ambientContext.createGain();ambientFire=ambientContext.createGain();
+ source.connect(low);low.connect(ambientWind);source.connect(ambientFire);
+ ambientWind.connect(ambientContext.destination);
+ const high=ambientContext.createBiquadFilter();high.type='highpass';high.frequency.value=900;
+ ambientFire.disconnect();source.connect(high);high.connect(ambientFire);ambientFire.connect(ambientContext.destination);
+ source.start();
+ ambientTimer=setInterval(()=>{if(!ambientContext||!ambientFireOn||ambientSpotifyPlaying)return;ambientFire.gain.setTargetAtTime(.015+Math.random()*.06,ambientContext.currentTime,.05)},210);
+ ambientApply();
+}
+async function ambientUnlock(){ambientInit();if(ambientContext.state==='suspended')await ambientContext.resume()}
+function ambientApply(){
+ const mute=true; // Window/fireplace audio disabled while core listening flow is being finished.
+ if(ambientContext){const t=ambientContext.currentTime;ambientWind.gain.cancelScheduledValues(t);ambientFire.gain.cancelScheduledValues(t);ambientWind.gain.setTargetAtTime(!mute&&ambientWindowOpen?(ambientWeather==='rain'?.11:ambientWeather==='wind'?.075:ambientWeather==='snow'?.023:.008):0,t,.18);ambientFire.gain.setTargetAtTime(!mute&&ambientFireOn?.045:0,t,.18)}
+ $('ambientWindow').classList.toggle('is-open',ambientWindowOpen);$('ambientFire').classList.toggle('is-on',ambientFireOn);
+ $('ambientWindowButton').textContent=ambientWindowOpen?'Lukk vinduet':'Åpne vinduet';$('ambientFireButton').textContent=ambientFireOn?'Slukk peisen':'Tenn peisen';
+ const w={rain:['🌧️','#667b8a'],wind:['🌬️','#849597'],sun:['☀️','#a6c4d0'],snow:['❄️','#bac6d1']}[ambientWeather];$('ambientWindow').textContent=w[0];$('ambientWindow').style.setProperty('--ambient-sky',w[1]);
+ $('ambientStatus').textContent=mute?'Spotify spiller: romlyden er pauset, men vindu og peis er uendret.':ambientWindowOpen||ambientFireOn?'Romlyd aktiv'+(ambientWindowOpen?' · vindu åpent':'')+(ambientFireOn?' · peis tent':''):'Rommet er stille.';
+ try{localStorage.setItem('muli_ambient_v1',JSON.stringify({windowOpen:ambientWindowOpen,fireOn:ambientFireOn,weather:ambientWeather}))}catch{}
+}
+function ambientPanelOpen(open){$('ambientPanel').classList.remove('is-open')}
+$('ambientOpen').onclick=e=>{e.stopPropagation();ambientPanelOpen(true)};
+$('ambientBack').onclick=e=>{e.stopPropagation();ambientPanelOpen(false)};
+$('ambientWindowButton').onclick=async()=>{await ambientUnlock();ambientWindowOpen=!ambientWindowOpen;ambientApply()};
+$('ambientFireButton').onclick=async()=>{await ambientUnlock();ambientFireOn=!ambientFireOn;ambientApply()};
+$('ambientWindow').onclick=()=>$('ambientWindowButton').click();
+$('ambientFire').onclick=()=>$('ambientFireButton').click();
+for(const id of ['ambientWindow','ambientFire'])$(id).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(id).click()}};
+$('ambientWeather').onchange=e=>{ambientWeather=e.target.value;ambientApply()};
+try{const saved=JSON.parse(localStorage.getItem('muli_ambient_v1')||'{}');ambientWindowOpen=!!saved.windowOpen;ambientFireOn=!!saved.fireOn;ambientWeather=['rain','wind','sun','snow'].includes(saved.weather)?saved.weather:'rain';$('ambientWeather').value=ambientWeather}catch{}
+ambientApply();
+let ambientTouchX=null;
+$('immersiveRoom').addEventListener('touchstart',e=>{ambientTouchX=e.touches[0]?.clientX??null},{passive:true});
+$('immersiveRoom').addEventListener('touchend',e=>{if(ambientTouchX===null)return;const delta=(e.changedTouches[0]?.clientX??ambientTouchX)-ambientTouchX;ambientTouchX=null;/* Window/fireplace room locked during playback flow development. */},{passive:true});
+
+
+function openRoomHome(){
+ document.body.classList.add('sleeve-idle');
+ $('immersiveRoom').setAttribute('aria-hidden','false');
+ clearTimeout(sleeveTimer);
+}
+/* Turntable handler is defined by roomToggleTurntable below. */
+
+/* Audio source state. Local files remain in memory for this browsing session only. */
+const roomLocalTracks=[];
+let roomAudio=null,roomCurrentLocal=null,roomWantedSource='spotify',roomAudioBusy=false;
+function roomAudioElement(){
+ if(roomAudio)return roomAudio;
+ roomAudio=new Audio();roomAudio.preload='metadata';
+ roomAudio.addEventListener('play',()=>{roomAudioBusy=false;roomApplyPlayback()});
+ roomAudio.addEventListener('pause',()=>{roomAudioBusy=false;roomApplyPlayback()});
+ roomAudio.addEventListener('ended',()=>{roomAudioBusy=false;roomApplyPlayback('Filen er ferdig. Rommet fortsetter.')});
+ roomAudio.addEventListener('error',()=>{roomAudioBusy=false;roomApplyPlayback('Kunne ikke spille lydfilen. Prøv en annen fil.')});
+ return roomAudio;
+}
+function roomIsLocal(album=roomAlbum){return !!album&&album.localFile===true}
+async function roomLocalStep(direction){const i=roomLocalTracks.findIndex(a=>a.id===roomAlbum?.id);if(i<0)return;const next=roomLocalTracks[i+direction];if(!next)return;const wasPlaying=roomAudio&&!roomAudio.paused;roomSelectAlbum(next);if(wasPlaying)await roomToggleTurntable()}
+
+function roomApplyPlayback(note){
+ const localSelected=roomIsLocal(),localPlaying=localSelected&&roomAudio&&!roomAudio.paused&&!roomAudio.ended;
+ const spotifySelected=!localSelected&&!!roomAlbum&&playingAlbumId===roomAlbum.id&&roomPlaying;
+ const active=!!(localPlaying||spotifySelected);
+ $('immersiveTurntable').classList.toggle('is-playing',active);
+ document.body.classList.toggle('room-music-playing',active);
+ $('turntableLabel').textContent=roomAudioBusy?'…':active?'Ⅱ Pause':roomAlbum?'▶ Spill plate':'▦ Velg plate';
+ $('roomPlayStatus').textContent=note||(roomAlbum?(roomAlbum.name+' · '+roomAlbum.artist+(active?' · spiller':' · klar')):'Velg en plate i samlingen');
+ $('immersivePrevious').disabled=localSelected&&roomLocalTracks.findIndex(a=>a.id===roomAlbum?.id)<=0;
+ $('immersiveNext').disabled=localSelected&&roomLocalTracks.findIndex(a=>a.id===roomAlbum?.id)>=roomLocalTracks.length-1;
+ // Spotify's own playback state controls whether the ambience must pause.
+ ambientSpotifyPlaying=roomPlaying;
+ ambientApply();
+}
+function roomSelectAlbum(album){
+ if(roomAudio&&!roomAudio.paused)roomAudio.pause();
+ roomAudioBusy=false;
+ // Selecting a record does not start it, and doesn't change Spotify's playback automatically.
+ // If Spotify is already playing, pause it when selecting another source/record.
+ if(roomPlaying&&player){player.pause().catch(()=>{});}
+ setRoomAlbum(album);
+ roomWantedSource=roomIsLocal(album)?'local':'spotify';
+ $('immersiveCoverToggle').classList.toggle('local-selected',roomIsLocal(album)||!album.image);
+ roomApplyPlayback();
+}
+async function roomToggleTurntable(){
+ if(roomAudioBusy)return;
+ if(!roomAlbum){openRoomLibrary();return}
+ if(roomIsLocal()){
+  const audio=roomAudioElement();
+  if(roomCurrentLocal!==roomAlbum.id){
+   if(roomCurrentLocal)audio.pause();
+   audio.src=roomAlbum.localUrl;roomCurrentLocal=roomAlbum.id;
+  }
+  if(!audio.paused&&!audio.ended){audio.pause();return}
+  roomAudioBusy=true;roomApplyPlayback();
+  try{if(audio.ended)audio.currentTime=0;await audio.play()}catch(e){roomAudioBusy=false;roomApplyPlayback('Avspilling feilet: '+e.message)}
+  return;
+ }
+ if(roomAudio&&!roomAudio.paused)roomAudio.pause();
+ if(albumSwitchPending)return;
+ if(playingAlbumId!==roomAlbum.id||!roomPlaying&&playingAlbumId===null){await playAlbum(roomAlbum);roomApplyPlayback();return}
+ if(!deviceId){roomApplyPlayback('Spotify-spilleren er ikke klar. Logg inn via Innstillinger.');return}
+ roomAudioBusy=true;roomApplyPlayback();
+ try{await player.togglePlay()}catch(e){roomApplyPlayback('Spotify-feil: '+e.message)}finally{roomAudioBusy=false;roomApplyPlayback()}
+}
+$('immersiveTurntable').onclick=e=>{e.stopPropagation();roomToggleTurntable()};
+$('roomFileInput').onchange=e=>{
+ const files=[...(e.target.files||[])].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|wav|aac|ogg|flac)$/i.test(f.name));
+ for(const file of files){
+  const url=URL.createObjectURL(file);
+  const id='local:'+Date.now()+':'+Math.random().toString(36).slice(2);
+  const name=file.name.replace(/\.[^.]+$/,'');
+  roomLocalTracks.push({id,name,artist:'Min lydfil',image:'',uri:'',localFile:true,localUrl:url});
+ }
+ e.target.value='';
+ openRoomLibrary();
+ if(files.length===1){const chosen=roomLocalTracks[roomLocalTracks.length-1];roomSelectAlbum(chosen);closeRoomLibrary();}
+};
+$('roomLibrarySpotify').onclick=()=>{closeRoomLibrary();document.body.classList.remove('sleeve-idle');$('immersiveRoom').setAttribute('aria-hidden','true');libraryView='shop';renderLibrary();document.querySelector('[data-view=shop]').scrollIntoView({block:'nearest',inline:'nearest'});focusStage('shop',true);loadSpotifyTips()};
+
+function closeRoomLibrary(){wallPickingSlot=null;$('roomLibraryTitle').textContent='Platesamlingen';$('roomLibraryOverlay').classList.remove('is-open');$('roomLibraryBackdrop').classList.remove('is-open')}
+function openRoomLibrary(slot=null){
+ wallPickingSlot=slot;$('roomLibraryTitle').textContent=slot===null?'Platesamlingen':'Velg plate til veggplass '+(slot+1);
+ const grid=$('roomLibraryGrid');grid.replaceChildren();
+ const albums=slot===null?[...roomLocalTracks,...sortedAlbums(library.albums)]:sortedAlbums(library.albums);
+ $('roomLibraryEmpty').classList.toggle('hidden',albums.length>0);
+ for(const album of albums){
+  const button=document.createElement('button');button.type='button';button.className='room-library-item';
+  const cover=document.createElement('img');cover.src=album.image||'';cover.alt='Cover: '+album.name;cover.loading='lazy';if(!album.image){cover.style.display='none';button.style.background='linear-gradient(135deg,#5e4732,#29221d)';button.style.borderRadius='8px';button.style.padding='20px';button.style.minHeight='135px'}
+  const title=document.createElement('strong');title.textContent=album.name;
+  const artist=document.createElement('small');artist.textContent=album.artist;
+  button.append(cover,title,artist);
+  button.onclick=e=>{e.stopPropagation();if(wallPickingSlot!==null){assignWallRecord(wallPickingSlot,album.id);closeRoomLibrary();return}roomSelectAlbum(album);closeRoomLibrary();openRoomHome()};
+  grid.append(button);
+ }
+ $('roomLibraryBackdrop').classList.add('is-open');
+ $('roomLibraryOverlay').classList.add('is-open');
+}
+$('roomLibraryOpen').onclick=e=>{e.stopPropagation();openRoomLibrary()};
+$('roomRecordShelf').onclick=e=>{e.stopPropagation();openRoomLibrary()};
+$('roomLibraryClose').onclick=e=>{e.stopPropagation();closeRoomLibrary()};
+$('roomLibraryBackdrop').onclick=e=>{e.stopPropagation();closeRoomLibrary()};
+$('roomShopKeys').onclick=e=>{e.stopPropagation();$('roomLibrarySpotify').click()};
+$('roomEntry').onclick=()=>{closeRoomLibrary();ambientPanelOpen(false);openRoomHome()};
+
+
+function roomSpotifyRefresh(){
+ const connected=!!auth;
+ $('roomSpotifyState').textContent=connected?'Spotify er tilkoblet':'Spotify er ikke tilkoblet';
+ $('roomSpotifyConnect').textContent=connected?'Spotify tilkoblet':'Koble til Spotify';
+ $('roomSpotifyConnect').disabled=connected;
+}
+$('roomSpotifyHotspot').onclick=e=>{e.stopPropagation();roomSpotifyRefresh();$('roomSpotifyPanel').classList.add('is-open')};
+$('roomSpotifyConnect').onclick=()=>{if(!auth)$('login').click()};
+$('roomSpotifyClose').onclick=()=>$('roomSpotifyPanel').classList.remove('is-open');
+function closeRecoInfo(){const panel=$('recoInfoPanel'),toggle=$('recoInfoToggle');panel.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}
+$('recoInfoToggle').onclick=e=>{e.stopPropagation();const panel=$('recoInfoPanel'),toggle=$('recoInfoToggle');const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',String(open))};
+$('recoInfoClose').onclick=closeRecoInfo;
+document.addEventListener('pointerdown',e=>{if(!$('recoInfoPanel').contains(e.target)&&e.target!==$('recoInfoToggle'))closeRecoInfo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRecoInfo()});
+
+focusStage('collection');
+
+renderWallTopThree();renderLibrary();
+openRoomHome();roomApplyPlayback();
+
+$('loadSuggestions').onclick=()=>loadSuggestions();renderSaved();
+$('toggle').onclick=playSelectedOrToggle;
+$('previousTrack').onclick=()=>player?.previousTrack().catch(e=>personalNote('Kunne ikke gå til forrige spor: '+e.message));
+$('nextTrack').onclick=()=>player?.nextTrack().catch(e=>personalNote('Kunne ikke gå til neste spor: '+e.message));
+async function boot(){readProfiles();try{auth=JSON.parse(sessionStorage.getItem('muli_auth')||'null')}catch{}updateAuth();try{await handleCallback();if(auth){const me=await api('me');$('account').textContent='Innlogget som '+(me.display_name||me.id);startPlayer()}else status('Koble til Spotify under Innstillinger for å søke etter musikk.')}catch(e){status(e.message)}}boot();
+const recoWelcome=$('recoWelcome');
+function closeRecoWelcome(hideNextTime=false){recoWelcome.classList.remove('is-open');if(hideNextTime){try{localStorage.setItem('reco_welcome_hidden_v1','1')}catch(e){}}}
+$('recoWelcomeContinue').onclick=()=>closeRecoWelcome();
+$('recoWelcomeHideNextTime').onclick=()=>closeRecoWelcome(true);
+try{if(localStorage.getItem('reco_welcome_hidden_v1')!=='1'){recoWelcome.classList.add('is-open');$('recoWelcomeContinue').focus()}}catch(e){recoWelcome.classList.add('is-open')}
+})();
+</script>
+</body></html>
