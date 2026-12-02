@@ -439,7 +439,7 @@ body.spotify-connected .room-spotify-hotspot:after{background:#ffc477;box-shadow
 <script src="https://sdk.scdn.co/spotify-player.js"></script>
 <script>
 (()=>{'use strict';
-const CLIENT_ID='d5faea6a4bdb437fa2f8f0b6258b31e8',REDIRECT='https://oyvindblikstad.com/reco/',SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const CLIENT_ID='4ccc720821ac41489077feb2cad775c0',REDIRECT='https://oyvindblikstad.com/reco/',SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
 const $=id=>document.getElementById(id);let auth=null,player=null,deviceId=null,sdkReady=false,profiles=[],currentTrack=null,starting=false,suggestionTracks=[],suggestionIndex=0,searchTracks=[];
 const status=s=>$('status').textContent=s;const playbackStatus=s=>$('playbackStatus').textContent=s;const suggestionStatus=s=>$('suggestionStatus').textContent=s;
 function readProfiles(){try{const x=JSON.parse(localStorage.getItem('muli_profiles')||'[]');profiles=Array.isArray(x)?x.filter(v=>typeof v==='string').slice(0,100):[]}catch{profiles=[]}renderProfiles()}
