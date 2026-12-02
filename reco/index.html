@@ -385,8 +385,7 @@ body.spotify-connected .room-spotify-hotspot:after{background:#ffc477;box-shadow
 /* Room light follows confirmed playback; keep the sleeve outside the dim layer. */
 .immersive-cover-frame{z-index:5!important;filter:none!important;pointer-events:auto!important}
 .immersive-dimmer{z-index:2!important;pointer-events:none!important;background:#07080bc0!important;opacity:0!important;transition:opacity .6s ease!important}
-body.room-music-playing .immersive-dimmer{opacity:.36!important}
-body.room-music-playing .immersive-scene:before,body.room-music-playing .immersive-scene:after{filter:brightness(.85)!important}
+body.room-music-playing .immersive-scene:before,body.room-music-playing .immersive-scene:after{filter:brightness(.65)!important}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
