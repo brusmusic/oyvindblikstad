@@ -670,8 +670,8 @@ async function playAlbum(album,position=0){
  setRoomAlbum(album);
  if(!deviceId){personalNote('Koble til Spotify Premium og vent til spilleren er klar.');$('settings').classList.remove('hidden');return}
  const request=++albumSwitchToken;albumSwitchPending=album.id;playConfirmationDeadline=Date.now()+10000;
- clearTimeout(playConfirmationTimer);roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Venter på Spotify …');
- $('roomPlay').textContent='…';$('roomPlay').disabled=true;
+ clearTimeout(playConfirmationTimer);roomPlaying=true;playingAlbumId=album.id;document.body.classList.add('room-music-playing');document.body.classList.remove('music-paused');renderDeck();roomApplyPlayback('Venter på Spotify …');
+ $('roomPlay').textContent='Ⅱ';$('roomPlay').disabled=true;
  try{
   personalNote('Setter på «'+album.name+'» …');
   await api('me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({context_uri:album.uri,offset:{position},position_ms:0})});
@@ -1003,6 +1003,8 @@ async function waitForRoomSpotifyState(albumId,paused,timeout=3500){
 async function roomToggleTurntable(){
  if(roomAudioBusy)return;
  if(!roomAlbum){openRoomLibrary();return}
+ const pauseIntent=roomPlaying&&playingAlbumId===roomAlbum.id;
+ if(pauseIntent){roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback();if(albumSwitchPending){clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null}}
  if(roomIsLocal()){
   const audio=roomAudioElement();
   if(roomCurrentLocal!==roomAlbum.id){
@@ -1032,7 +1034,7 @@ async function roomToggleTurntable(){
   const liveAlbumId=live?.albumId||playingAlbumId;
   // Trust the room's last confirmed play state for the album shown on its cover.
   // A stale Spotify track response must never turn a pause tap into a restart.
-  const selectedAlreadyPlaying=roomPlaying&&playingAlbumId===roomAlbum.id;
+  const selectedAlreadyPlaying=pauseIntent||roomPlaying&&playingAlbumId===roomAlbum.id;
   const sameAlbum=liveAlbumId===roomAlbum.id||selectedAlreadyPlaying;
   const isPlaying=selectedAlreadyPlaying||!!(live&&live.albumId===roomAlbum.id&&!live.paused);
   if(sameAlbum){
@@ -1040,7 +1042,7 @@ async function roomToggleTurntable(){
    if(isPlaying){
     if(live?.source==='sdk')await player.pause();
     else if(live)await api('me/player/pause',{method:'PUT'});
-    else if(player)await player.togglePlay();
+    else if(player)await player.pause();
     else{note='Spotify-spilleren er ikke tilgjengelig.';return}
     const confirmed=await waitForRoomSpotifyState(roomAlbum.id,true);
     if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
@@ -1048,7 +1050,7 @@ async function roomToggleTurntable(){
    }else{
     if(live?.source==='sdk')await player.resume();
     else if(live)await api('me/player/play',{method:'PUT'});
-    else if(player)await player.togglePlay();
+    else if(player)await player.resume();
     else{startSelectedAlbum=true}
     if(!startSelectedAlbum){
      const confirmed=await waitForRoomSpotifyState(roomAlbum.id,false);
