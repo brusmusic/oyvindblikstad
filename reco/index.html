@@ -399,6 +399,12 @@ body.sleeve-idle{overflow-x:hidden;overflow-y:auto}
 body.spotify-connected .room-spotify-hotspot:after{background:#ffc477;box-shadow:0 0 5px 3px #f3a84f,0 0 15px 5px #dc8b3c}
 .room-spotify-hotspot:focus-visible{outline:2px solid #f1c98d!important;outline-offset:3px}
 @media(max-width:600px){.wall-record-wrap{left:7.2%;width:16%;height:10.8%}.wall-record-edit{width:22px;height:22px;min-height:22px}}
+
+/* Room light follows confirmed playback; keep the sleeve outside the dim layer. */
+.immersive-cover-frame{z-index:5!important;filter:none!important;pointer-events:auto!important}
+.immersive-dimmer{z-index:2!important;pointer-events:none!important;background:#07080bc0!important;opacity:0!important;transition:opacity .6s ease!important}
+body.room-music-playing .immersive-dimmer{opacity:.36!important}
+body.room-music-playing .immersive-scene:before,body.room-music-playing .immersive-scene:after{filter:brightness(.85)!important}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
@@ -992,6 +998,44 @@ function roomSelectAlbum(album){
  $('immersiveCoverToggle').classList.toggle('local-selected',roomIsLocal(album)||!album.image);
  roomApplyPlayback();
 }
+async function readRoomSpotifyState(){
+ try{
+  const state=player?.getCurrentState?await player.getCurrentState():null;
+  const track=state?.track_window?.current_track;
+  if(track)return{paused:!!state.paused,albumId:String(track.album?.id||''),track,source:'sdk'};
+ }catch{}
+ try{
+  const state=await api('me/player');
+  const track=state?.item;
+  if(track)return{paused:!state.is_playing,albumId:String(track.album?.id||''),track,source:'api'};
+ }catch{}
+ return null;
+}
+async function waitForRoomSpotifyState(albumId,paused,timeout=3500){
+ const startedAt=Date.now();let apiChecked=false;
+ while(Date.now()-startedAt<timeout){
+  try{
+   const state=player?.getCurrentState?await player.getCurrentState():null;
+   const track=state?.track_window?.current_track;
+   if(track){
+    const observed={paused:!!state.paused,albumId:String(track.album?.id||''),track,source:'sdk'};
+    if(observed.albumId===albumId&&observed.paused===paused)return observed;
+   }
+  }catch{}
+  if(!apiChecked&&Date.now()-startedAt>=900){
+   apiChecked=true;
+   try{
+    const state=await api('me/player');const track=state?.item;
+    if(track){
+     const observed={paused:!state.is_playing,albumId:String(track.album?.id||''),track,source:'api'};
+     if(observed.albumId===albumId&&observed.paused===paused)return observed;
+    }
+   }catch{}
+  }
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+ return null;
+}
 async function roomToggleTurntable(){
  if(roomAudioBusy)return;
  if(!roomAlbum){openRoomLibrary();return}
@@ -1006,12 +1050,54 @@ async function roomToggleTurntable(){
   try{if(audio.ended)audio.currentTime=0;await audio.play()}catch(e){roomAudioBusy=false;roomApplyPlayback('Avspilling feilet: '+e.message)}
   return;
  }
+ if(albumSwitchPending){
+  const pendingState=await readRoomSpotifyState();
+  if(pendingState&&!pendingState.paused&&pendingState.albumId===roomAlbum.id){
+   clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null;
+   playingAlbumId=roomAlbum.id;roomPlaying=true;roomApplyPlayback();
+  }else{
+   roomApplyPlayback('Venter på Spotify-bekreftelse …');
+   return;
+  }
+ }
  if(roomAudio&&!roomAudio.paused)roomAudio.pause();
- if(albumSwitchPending)return;
- if(playingAlbumId!==roomAlbum.id||!roomPlaying&&playingAlbumId===null){await playAlbum(roomAlbum);roomApplyPlayback();return}
- if(!deviceId){roomApplyPlayback('Spotify-spilleren er ikke klar. Logg inn via Innstillinger.');return}
+ let startSelectedAlbum=false,note='';
  roomAudioBusy=true;roomApplyPlayback();
- try{await player.togglePlay()}catch(e){roomApplyPlayback('Spotify-feil: '+e.message)}finally{roomAudioBusy=false;roomApplyPlayback()}
+ try{
+  const live=await readRoomSpotifyState();
+  const liveAlbumId=live?.albumId||playingAlbumId;
+  const sameAlbum=liveAlbumId===roomAlbum.id;
+  const isPlaying=live?!live.paused:(sameAlbum&&roomPlaying);
+  if(sameAlbum){
+   playingAlbumId=roomAlbum.id;
+   if(isPlaying){
+    if(live?.source==='sdk')await player.pause();
+    else if(live)await api('me/player/pause',{method:'PUT'});
+    else if(player)await player.togglePlay();
+    else{note='Spotify-spilleren er ikke tilgjengelig.';return}
+    const confirmed=await waitForRoomSpotifyState(roomAlbum.id,true);
+    if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
+    else note='Venter på bekreftelse fra Spotify …';
+   }else{
+    if(live?.source==='sdk')await player.resume();
+    else if(live)await api('me/player/play',{method:'PUT'});
+    else if(player)await player.togglePlay();
+    else{startSelectedAlbum=true}
+    if(!startSelectedAlbum){
+     const confirmed=await waitForRoomSpotifyState(roomAlbum.id,false);
+     if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
+     else note='Venter på bekreftelse fra Spotify …';
+    }
+   }
+  }else if(!live&&roomPlaying&&player){
+   await player.togglePlay();
+   const confirmed=await waitForRoomSpotifyState(roomAlbum.id,true);
+   if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
+   else note='Venter på bekreftelse fra Spotify …';
+  }else startSelectedAlbum=true;
+ }catch(e){note='Spotify-feil: '+e.message}
+ finally{roomAudioBusy=false;if(!startSelectedAlbum)roomApplyPlayback(note)}
+ if(startSelectedAlbum)await playAlbum(roomAlbum);
 }
 $('immersiveTurntable').onclick=e=>{e.stopPropagation();roomToggleTurntable()};
 $('roomFileInput').onchange=e=>{
