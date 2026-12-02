@@ -7,7 +7,7 @@
 <title>ReCo – Record Collection</title>
 <script>
   const destination = new URL('/reco/', location.origin);
-  destination.search = location.search;
+  destination.search = location.search + (location.search ? '&' : '?') + 'reco_legacy_redirect=1';
   destination.hash = location.hash;
   location.replace(destination.href);
 </script>
