@@ -189,7 +189,8 @@ function renderChunk(data) {
   const cfg = state.config;
   const frames = data.channels[0]?.length || 0;
   const output = Array.from({ length: state.channels }, () => new Float32Array(frames));
-  const threshold = 10 ** ((Number(cfg.threshold) || -18) / 20);
+  const configuredThreshold = Number(cfg.threshold);
+  const threshold = 10 ** ((Number.isFinite(configuredThreshold) ? configuredThreshold : -18) / 20);
   const ratio = Math.max(1, Number(cfg.ratio) || 2.5);
   const peakLimitDb = Number.isFinite(Number(cfg.peakLimit)) ? Number(cfg.peakLimit) : -1;
   const targetLimit = 10 ** (peakLimitDb / 20);

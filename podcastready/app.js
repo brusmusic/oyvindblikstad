@@ -726,23 +726,36 @@ async function processCurrent() {
     }
     const dynamicsMode = selectedMode === "master" || selectedMode === "easy";
     if (dynamicsMode) globalDb = Math.max(-36, Math.min(24, globalDb));
-    const compressor = selectedMode === "easy"
-      ? { threshold: -10, ratio: 3, attack: 15, release: 150 }
-      : { threshold: Number(els.compressorThreshold.value), ratio: Number(els.compressorRatio.value), attack: Number(els.compressorAttack.value), release: Number(els.compressorRelease.value) };
+    const compressorCandidates = selectedMode === "easy"
+      ? [3, 4, 5].map((ratio) => {
+        const peakAtTarget = Math.max(original.truePeak, original.samplePeak) + globalDb;
+        const compressorCeiling = peakLimit - 0.4;
+        const threshold = peakAtTarget > compressorCeiling
+          ? Math.max(-36, Math.min(0, (ratio * compressorCeiling - peakAtTarget) / (ratio - 1)))
+          : 0;
+        return { threshold, ratio, attack: 15, release: 150 };
+      })
+      : [{ threshold: Number(els.compressorThreshold.value), ratio: Number(els.compressorRatio.value), attack: Number(els.compressorAttack.value), release: Number(els.compressorRelease.value) }];
     let processed;
     let measured;
-    for (let pass = 0; pass < (dynamicsMode ? 5 : 1); pass += 1) {
-      showProgress(pass ? "Matching the selected loudness target…" : "Applying your region changes…", 0.02 + pass * 0.08);
-      processed = await renderBuffer(app.buffer, {
-        mode: dynamicsMode ? "master" : selectedMode, regions: app.regions, globalDb, peakLimit,
-        ...compressor,
-      }, (progress) => showProgress(dynamicsMode ? "Balancing dynamics and peaks…" : "Adjusting overall volume…", 0.12 + pass * 0.08 + progress * 0.07), () => app.cancelRequested);
-      if (!dynamicsMode) break;
-      measured = await analyzeBuffer(processed, (progress) => showProgress("Measuring the adjusted audio…", 0.2 + progress * 0.06), () => app.cancelRequested);
-      const error = target - measured.integrated;
-      if (!Number.isFinite(error) || Math.abs(error) <= 0.1) break;
-      if (error > 0 && measured.truePeak >= peakLimit - 0.15) break;
-      globalDb = Math.max(-36, Math.min(24, globalDb + error));
+    let candidateSucceeded = false;
+    for (let candidate = 0; candidate < compressorCandidates.length && !candidateSucceeded; candidate += 1) {
+      for (let pass = 0; pass < (dynamicsMode ? 4 : 1); pass += 1) {
+        showProgress(selectedMode === "easy" ? `Finding a light touch (${candidate + 1}/${compressorCandidates.length})…` : pass ? "Matching the selected loudness target…" : "Applying your region changes…", 0.02 + candidate * 0.18 + pass * 0.035);
+        processed = await renderBuffer(app.buffer, {
+          mode: dynamicsMode ? "master" : selectedMode, regions: app.regions, globalDb, peakLimit,
+          ...compressorCandidates[candidate],
+        }, (progress) => showProgress(dynamicsMode ? "Balancing dynamics and peaks…" : "Adjusting overall volume…", 0.12 + candidate * 0.18 + pass * 0.035 + progress * 0.04), () => app.cancelRequested);
+        if (!dynamicsMode) break;
+        measured = await analyzeBuffer(processed, (progress) => showProgress("Measuring the adjusted audio…", 0.35 + candidate * 0.18 + progress * 0.04), () => app.cancelRequested);
+        const error = target - measured.integrated;
+        const loudnessPass = Number.isFinite(error) && Math.abs(error) <= 0.15;
+        const peakPass = Number.isFinite(measured.truePeak) && measured.truePeak <= peakLimit + 0.02;
+        if (loudnessPass && peakPass) { candidateSucceeded = true; break; }
+        if (error > 0 && measured.truePeak >= peakLimit - 0.15) break;
+        if (Math.abs(error) <= 0.1) break;
+        globalDb = Math.max(-36, Math.min(24, globalDb + error));
+      }
     }
     const checked = await verifyAndEncode(processed, target, peakLimit);
     const entry = active();
