@@ -538,7 +538,13 @@ async function startPlayback(position = app.position) {
   app.playFrame = requestAnimationFrame(tick);
 }
 
-async function togglePlayback() { if (app.playing) stopPlayback(); else await startPlayback(app.position); }
+async function togglePlayback() {
+  if (app.playing) { stopPlayback(); return; }
+  // The main play button always previews the current edits; A/B buttons set
+  // their explicit original/processed mode when they call startPlayback.
+  app.listenMode = "preview";
+  await startPlayback(app.position);
+}
 
 function updateView() {
   if (app.buffer) app.view.start = Math.max(0, Math.min(app.view.start, app.buffer.duration * (1 - 1 / app.view.zoom)));

@@ -235,8 +235,16 @@ export function audioBufferToWav(buffer, bitDepth = 24) {
   for (let frame = 0; frame < buffer.length; frame += 1) {
     for (let channel = 0; channel < channels; channel += 1) {
       const sample = Math.max(-1, Math.min(1, channelData[channel][frame]));
-      if (bitDepth === 16) { view.setInt16(index, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true); index += 2; }
-      else { view.setInt32(index, sample < 0 ? sample * 0x80000000 : sample * 0x7fffffff, true); index += 4; }
+      if (bitDepth === 16) {
+        view.setInt16(index, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+        index += 2;
+      } else {
+        const pcm24 = sample < 0 ? Math.round(sample * 0x800000) : Math.round(sample * 0x7fffff);
+        view.setUint8(index, pcm24 & 0xff);
+        view.setUint8(index + 1, (pcm24 >> 8) & 0xff);
+        view.setUint8(index + 2, (pcm24 >> 16) & 0xff);
+        index += 3;
+      }
     }
   }
   return new Blob([bytes], { type: "audio/wav" });
