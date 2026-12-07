@@ -482,6 +482,7 @@ function updateReport(message) {
 function updateExportName() {
   const entry = active();
   const extension = els.exportFormat.value === "mp3" ? "mp3" : "wav";
+  els.bitDepth.closest("label").hidden = els.exportFormat.value === "mp3";
   const name = entry ? `${safeBaseName(entry.file.name)}_podcastready.${extension}` : `episode_podcastready.${extension}`;
   els.exportFileName.textContent = name;
   if (entry) entry.exportName = name;
@@ -678,7 +679,10 @@ async function analyzeSource() {
 
 async function resampleIfNeeded(buffer) {
   const rateValue = els.exportSampleRate.value;
-  const targetRate = rateValue === "original" ? buffer.sampleRate : Number(rateValue);
+  const mp3Rates = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  const targetRate = rateValue === "original"
+    ? (els.exportFormat.value === "mp3" && !mp3Rates.includes(buffer.sampleRate) ? 44100 : buffer.sampleRate)
+    : Number(rateValue);
   if (targetRate === buffer.sampleRate) return buffer;
   if (buffer.duration > 45 * 60 && !confirm("Resampling a long episode requires another full audio buffer in memory. Continue?")) throw new DOMException("Cancelled", "AbortError");
   showProgress(`Resampling to ${targetRate.toLocaleString()} Hz…`, 0.55);
@@ -688,22 +692,41 @@ async function resampleIfNeeded(buffer) {
 }
 
 async function encodeMp3(buffer) {
-  if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported("audio/mpeg")) throw new Error("This browser does not provide an MP3 encoder. Choose WAV instead.");
-  const context = ensureContext();
-  await context.resume();
-  const destination = context.createMediaStreamDestination();
-  const source = context.createBufferSource(); source.buffer = buffer; source.connect(destination);
-  const recorder = new MediaRecorder(destination.stream, { mimeType: "audio/mpeg", audioBitsPerSecond: buffer.numberOfChannels === 1 ? 128000 : 192000 });
-  const chunks = [];
-  const completed = new Promise((resolve, reject) => {
-    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-    recorder.onerror = () => reject(new Error("The browser MP3 encoder failed."));
-    recorder.onstop = () => resolve(new Blob(chunks, { type: "audio/mpeg" }));
+  return await new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("./mp3-encoder-worker.js", import.meta.url));
+    const parts = [];
+    const chunkFrames = buffer.sampleRate * 6;
+    let offset = 0;
+    let settled = false;
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      worker.terminate();
+      reject(error);
+    };
+    const sendNextChunk = () => {
+      if (app.cancelRequested) { fail(new DOMException("Cancelled", "AbortError")); return; }
+      if (offset >= buffer.length) { worker.postMessage({ kind: "finish" }); return; }
+      const end = Math.min(buffer.length, offset + chunkFrames);
+      const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel).subarray(offset, end).slice());
+      worker.postMessage({ kind: "chunk", channels, nextOffset: end }, channels.map((channel) => channel.buffer));
+    };
+    worker.onmessage = ({ data }) => {
+      if (data.kind === "ready") sendNextChunk();
+      else if (data.kind === "mp3-data") parts.push(data.data);
+      else if (data.kind === "chunk-done") {
+        offset = data.nextOffset;
+        showProgress("Encoding MP3 locally…", 0.64 + 0.06 * offset / buffer.length);
+        sendNextChunk();
+      } else if (data.kind === "finished") {
+        settled = true;
+        worker.terminate();
+        resolve(new Blob(parts, { type: "audio/mpeg" }));
+      } else if (data.kind === "error") fail(new Error(data.message || "MP3 encoding failed."));
+    };
+    worker.onerror = (event) => fail(new Error(event.message || "The MP3 encoder worker failed."));
+    worker.postMessage({ kind: "init", channels: buffer.numberOfChannels, sampleRate: buffer.sampleRate, bitRate: buffer.numberOfChannels === 1 ? 128 : 192 });
   });
-  recorder.start(1000);
-  source.onended = () => recorder.stop();
-  source.start();
-  return completed;
 }
 
 async function encodeBuffer(buffer) {
@@ -980,8 +1003,6 @@ window.addEventListener("beforeunload", (event) => {
   if (app.entries.some((entry) => entry.dirty)) { event.preventDefault(); event.returnValue = ""; }
 });
 
-const mp3Available = typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("audio/mpeg");
-if (mp3Available) els.exportFormat.querySelector('option[value="mp3"]').disabled = false;
 if (localStorage.getItem("podcastready-theme") === "dark") document.body.classList.add("dark");
 els.exportFormat.addEventListener("change", updateExportName);
 updateModeCards(); updateRuler(); updateButtons(); updateReport();

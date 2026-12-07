@@ -141,7 +141,7 @@
     <section class="panel export-panel" id="exportPanel">
       <div class="section-heading"><div><p class="eyebrow">Take it with you</p><h2>Export your episode</h2></div><span class="step-number">06</span></div>
       <div class="export-settings">
-        <label>File format<select id="exportFormat"><option value="wav">WAV · PCM</option><option value="mp3" disabled>MP3 · encoder not loaded</option></select></label>
+        <label>File format<select id="exportFormat"><option value="wav">WAV · PCM</option><option value="mp3">MP3 · 192 kbps stereo / 128 kbps mono</option></select></label>
         <label>WAV quality<select id="bitDepth"><option value="24">24-bit PCM</option><option value="16">16-bit PCM</option></select></label>
         <label>Sample rate<select id="exportSampleRate"><option value="original">Preserve original sample rate</option><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option></select></label>
       </div>
@@ -149,7 +149,7 @@
       <div class="project-actions"><button id="saveProject" class="text-button" type="button" disabled>Save project file</button><label class="text-button project-open" for="projectInput">Open project file<input id="projectInput" type="file" accept="application/json,.podcastready"></label><span id="saveStatus">Project saves contain settings and automation, not your original audio.</span></div>
     </section>
 
-    <footer class="app-footer"><span>PodcastReady <i>·</i> Version 1</span><span>Private by design. Audio is processed in your browser.</span><a href="https://oyvindblikstad.com/">ReSonance Lab ↗</a></footer>
+    <footer class="app-footer"><span>PodcastReady <i>·</i> Version 1</span><span>Private by design. Audio is processed in your browser.</span><a href="./THIRD-PARTY-NOTICES.md">MP3 encoder credits ↗</a><a href="https://oyvindblikstad.com/">ReSonance Lab ↗</a></footer>
   </main>
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
   <script type="module" src="app.js"></script>
