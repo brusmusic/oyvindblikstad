@@ -118,16 +118,16 @@
       </div>
       <div class="mode-options">
         <label class="mode-card selected" data-mode-card="analyze"><input type="radio" name="mode" value="analyze" checked><span class="mode-check"></span><strong>Analyze only</strong><span>Measure the file and leave the audio unchanged.</span></label>
-        <label class="mode-card" data-mode-card="normalize"><input type="radio" name="mode" value="normalize"><span class="mode-check"></span><strong>Adjust overall volume</strong><span>Set the overall level while preserving dynamics.</span></label>
-        <label class="mode-card" data-mode-card="master"><input type="radio" name="mode" value="master"><span class="mode-check"></span><strong>Balance volume and peaks</strong><span>Gently manage dynamics and control loud peaks.</span></label>
+        <label class="mode-card" data-mode-card="easy"><input type="radio" name="mode" value="easy"><span class="mode-check"></span><strong>Easy mode</strong><span>Podcast target · −16 LUFS. Smooth peaks and prepare the level automatically.</span></label>
+        <label class="mode-card" data-mode-card="master"><input type="radio" name="mode" value="master"><span class="mode-check"></span><strong>Advanced mode</strong><span>Choose loudness and dynamics settings yourself.</span></label>
       </div>
-      <div class="process-settings">
+      <div class="process-settings" id="advancedProcessSettings" hidden>
         <label>Standard podcast level<select id="targetLoudness"><option value="-16">−16 LUFS · Stereo podcast</option><option value="-19">−19 LUFS · Mono podcast</option><option value="-14">−14 LUFS · Louder digital audio</option><option value="-23">−23 LUFS · European broadcast</option><option value="custom">Custom target</option></select></label>
         <label class="custom-target" id="customTargetWrap" hidden>Custom target<input id="customTarget" type="number" min="-36" max="-5" step="0.1" value="-16"> <small>LUFS</small></label>
         <label>Prevent peaks above<input id="peakLimit" type="number" min="-6" max="0" step="0.1" value="-1"> <small>dBTP</small></label>
       </div>
-      <details class="advanced master-advanced" id="masterAdvanced"><summary>Advanced compressor and limiter settings <span>These starting values may need adjustment for your recording</span></summary><div class="advanced-grid"><label>Compressor threshold <span><input id="compressorThreshold" type="number" min="-40" max="0" step="1" value="-18"> dBFS</span></label><label>Ratio <span><input id="compressorRatio" type="number" min="1" max="10" step="0.1" value="2.5"> : 1</span></label><label>Attack <span><input id="compressorAttack" type="number" min="1" max="100" step="1" value="15"> ms</span></label><label>Release <span><input id="compressorRelease" type="number" min="10" max="1000" step="10" value="150"> ms</span></label></div></details>
-      <div class="process-cta"><p id="targetHint">A common recommendation for stereo podcast delivery. Platform requirements vary.</p><button id="processButton" class="button button-green" type="button" disabled>Analyze audio</button></div>
+      <details class="advanced master-advanced" id="masterAdvanced"><summary>Dynamics processing <span>Compressor followed by a −1 dBTP true-peak limiter</span></summary><div class="advanced-grid"><label>Compressor threshold <span><input id="compressorThreshold" type="number" min="-40" max="0" step="1" value="-10"> dBFS</span></label><label>Ratio <span><input id="compressorRatio" type="number" min="1" max="10" step="0.1" value="3"> : 1</span></label><label>Attack <span><input id="compressorAttack" type="number" min="1" max="100" step="1" value="15"> ms</span></label><label>Release <span><input id="compressorRelease" type="number" min="10" max="1000" step="10" value="150"> ms</span></label></div></details>
+      <div class="process-cta"><p id="targetHint">Podcast target −16 LUFS · true peak at or below −1 dBTP.</p><button id="processButton" class="button button-green" type="button" disabled>Analyze audio</button></div>
       <div id="processProgress" class="progress-wrap" hidden><div class="progress-copy"><span id="progressLabel">Working locally…</span><button id="cancelButton" class="text-button" type="button">Cancel</button></div><div class="progress-track"><span id="progressBar"></span></div></div>
     </section>
 

@@ -76,6 +76,7 @@ function dBText(value, unit = "dB") {
 function lufsText(value) { return Number.isFinite(value) ? `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(1)}` : "—"; }
 function peakText(value) { return Number.isFinite(value) ? `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(1)} dBTP` : "—"; }
 function currentTarget() {
+  if (mode() === "easy") return -16;
   if (els.targetLoudness.value === "custom") return Number(els.customTarget.value);
   return Number(els.targetLoudness.value);
 }
@@ -193,7 +194,11 @@ async function selectEntry(index) {
     }
     if (entry.settings.target != null) setTargetValue(entry.settings.target);
     if (entry.settings.peakLimit != null) els.peakLimit.value = entry.settings.peakLimit;
-    if (entry.settings.mode) document.querySelector(`input[name="mode"][value="${entry.settings.mode}"]`).checked = true;
+    if (entry.settings.mode) {
+      const restoredMode = entry.settings.mode === "normalize" ? "master" : entry.settings.mode;
+      const modeControl = document.querySelector(`input[name="mode"][value="${restoredMode}"]`);
+      if (modeControl) modeControl.checked = true;
+    }
     updateModeCards();
     updateRegionUi();
     updateCanvas();
@@ -224,13 +229,17 @@ function applyPendingProject(entry) {
   entry.settings = project.settings || {};
   if (entry.settings.target != null) setTargetValue(entry.settings.target);
   if (entry.settings.peakLimit != null) els.peakLimit.value = entry.settings.peakLimit;
-  if (entry.settings.mode) document.querySelector(`input[name="mode"][value="${entry.settings.mode}"]`).checked = true;
+  if (entry.settings.mode) {
+    const restoredMode = entry.settings.mode === "normalize" ? "master" : entry.settings.mode;
+    const modeControl = document.querySelector(`input[name="mode"][value="${restoredMode}"]`);
+    if (modeControl) modeControl.checked = true;
+  }
   if (entry.settings.bitDepth) els.bitDepth.value = String(entry.settings.bitDepth);
   if (entry.settings.sampleRate) els.exportSampleRate.value = entry.settings.sampleRate;
   if (entry.settings.format) els.exportFormat.value = entry.settings.format;
   if (entry.settings.compressor) {
-    els.compressorThreshold.value = entry.settings.compressor.threshold ?? -18;
-    els.compressorRatio.value = entry.settings.compressor.ratio ?? 2.5;
+    els.compressorThreshold.value = entry.settings.compressor.threshold ?? -10;
+    els.compressorRatio.value = entry.settings.compressor.ratio ?? 3;
     els.compressorAttack.value = entry.settings.compressor.attack ?? 15;
     els.compressorRelease.value = entry.settings.compressor.release ?? 150;
   }
@@ -264,12 +273,14 @@ function updateModeCards() {
     card.classList.toggle("selected", card.querySelector("input").checked);
   });
   const selectedMode = mode();
-  els.masterAdvanced.hidden = selectedMode !== "master";
-  els.processButton.textContent = selectedMode === "analyze" ? "Analyze audio" : selectedMode === "normalize" ? "Adjust overall volume" : "Balance volume and peaks";
-  els.targetHint.textContent = selectedMode === "normalize"
-    ? "This applies constant gain after your manual adjustments and preserves dynamics. It does not silently limit peaks."
-    : selectedMode === "master"
-      ? "A gentle starting point for dialogue. Always review the processed audio before publishing."
+  const advanced = selectedMode === "master";
+  els.masterAdvanced.hidden = !advanced;
+  document.getElementById("advancedProcessSettings").hidden = !advanced;
+  els.processButton.textContent = selectedMode === "analyze" ? "Analyze audio" : "Prepare podcast audio";
+  els.targetHint.textContent = selectedMode === "easy"
+    ? "Podcast target −16 LUFS · true peak at or below −1 dBTP."
+    : advanced
+      ? "The compressor and true-peak limiter run before final loudness verification."
       : "Podcast levels are common recommendations, not universal delivery requirements.";
 }
 
@@ -699,7 +710,7 @@ async function processCurrent() {
       return;
     }
     if (!Number.isFinite(original.integrated)) throw new Error("The source is silent or too quiet to measure reliably.");
-    const peakLimit = Number(els.peakLimit.value);
+    const peakLimit = selectedMode === "easy" ? -1 : Number(els.peakLimit.value);
     let target = currentTarget();
     let globalDb = target - original.integrated;
     if (selectedMode === "normalize") {
@@ -713,13 +724,26 @@ async function processCurrent() {
       }
       globalDb = Math.max(-36, Math.min(24, globalDb));
     }
-    if (selectedMode === "master") globalDb = Math.max(-36, Math.min(24, globalDb));
-    showProgress("Applying your region changes…", 0.02);
-    const processed = await renderBuffer(app.buffer, {
-      mode: selectedMode, regions: app.regions, globalDb, peakLimit,
-      threshold: Number(els.compressorThreshold.value), ratio: Number(els.compressorRatio.value),
-      attack: Number(els.compressorAttack.value), release: Number(els.compressorRelease.value),
-    }, (progress) => showProgress(selectedMode === "master" ? "Balancing dynamics and controlling peaks…" : "Adjusting overall volume…", progress * 0.52), () => app.cancelRequested);
+    const dynamicsMode = selectedMode === "master" || selectedMode === "easy";
+    if (dynamicsMode) globalDb = Math.max(-36, Math.min(24, globalDb));
+    const compressor = selectedMode === "easy"
+      ? { threshold: -10, ratio: 3, attack: 15, release: 150 }
+      : { threshold: Number(els.compressorThreshold.value), ratio: Number(els.compressorRatio.value), attack: Number(els.compressorAttack.value), release: Number(els.compressorRelease.value) };
+    let processed;
+    let measured;
+    for (let pass = 0; pass < (dynamicsMode ? 5 : 1); pass += 1) {
+      showProgress(pass ? "Matching the selected loudness target…" : "Applying your region changes…", 0.02 + pass * 0.08);
+      processed = await renderBuffer(app.buffer, {
+        mode: dynamicsMode ? "master" : selectedMode, regions: app.regions, globalDb, peakLimit,
+        ...compressor,
+      }, (progress) => showProgress(dynamicsMode ? "Balancing dynamics and peaks…" : "Adjusting overall volume…", 0.12 + pass * 0.08 + progress * 0.07), () => app.cancelRequested);
+      if (!dynamicsMode) break;
+      measured = await analyzeBuffer(processed, (progress) => showProgress("Measuring the adjusted audio…", 0.2 + progress * 0.06), () => app.cancelRequested);
+      const error = target - measured.integrated;
+      if (!Number.isFinite(error) || Math.abs(error) <= 0.1) break;
+      if (error > 0 && measured.truePeak >= peakLimit - 0.15) break;
+      globalDb = Math.max(-36, Math.min(24, globalDb + error));
+    }
     const checked = await verifyAndEncode(processed, target, peakLimit);
     const entry = active();
     entry.processedBlob = checked.blob;
@@ -730,6 +754,9 @@ async function processCurrent() {
     updateMetrics(app.analysis); updateReport(); updateExportName();
     els.downloadButton.disabled = false;
     setStatus(`Export checked locally: ${entry.exportName}.`);
+    if (Math.abs(checked.result.integrated - target) > 0.2) {
+      showToast(`The export is ${checked.result.integrated.toFixed(1)} LUFS; it could not meet the ${target.toFixed(1)} LUFS target and peak limit at the same time.`, 7000);
+    }
     setDirty(true);
     renderQueue();
   } catch (error) {
