@@ -506,7 +506,9 @@ async function startPlayback(position = app.position) {
   const original = app.listenMode !== "processed" || !app.processedBuffer;
   const buffer = original ? app.buffer : app.processedBuffer;
   let constantDb = 0;
-  const bypass = app.listenMode === "original" || !app.processedBuffer;
+  // Preview uses the region automation even before an export exists. Only the
+  // explicit "Play original" comparison should bypass those edits.
+  const bypass = app.listenMode === "original";
   if (app.listenMode === "original" && els.levelMatched.checked && app.analysis && app.processedAnalysis) constantDb = app.processedAnalysis.integrated - app.analysis.integrated;
   app.playbackEngine = createGainProcessor(context, app.regions, (left, right) => {
     const toPercent = (peak) => `${Math.max(0, Math.min(100, 20 * Math.log10(Math.max(peak, 1e-6)) + 60) / 60 * 100)}%`;
