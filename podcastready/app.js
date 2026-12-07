@@ -102,6 +102,7 @@ function invalidateProcessed(message = "Settings changed. Process again to updat
 function updateButtons() {
   const hasBuffer = Boolean(app.buffer);
   els.analyzeButton.disabled = !hasBuffer;
+  els.analyzeButton.hidden = Boolean(app.analysis);
   els.processButton.disabled = !hasBuffer;
   els.regionGain.disabled = !app.selection || !hasBuffer;
   els.resetRegion.disabled = !app.selection || !app.regions.some((region) => sameRange(region, app.selection));
@@ -213,6 +214,16 @@ async function selectEntry(index) {
   }
   updateButtons();
   renderQueue();
+  if (!entry.analysis) {
+    try { await analyzeSource(); }
+    catch (error) {
+      if (error.name !== "AbortError" && active()?.id === entry.id) {
+        hideProgress();
+        setStatus(error.message || "Audio analysis failed.", true);
+        showToast(error.message || "Audio analysis failed.", 6500);
+      }
+    }
+  }
 }
 
 function applyPendingProject(entry) {
@@ -637,18 +648,32 @@ function showProgress(label, progress = 0) {
 function hideProgress() { els.processProgress.hidden = true; els.progressBar.style.width = "0%"; }
 
 async function analyzeSource() {
-  if (app.analysis) return app.analysis;
   if (!app.buffer) throw new Error("Import an episode first.");
+  const entry = active();
+  if (app.analysis) return app.analysis;
+  if (entry?.analysis) { app.analysis = entry.analysis; updateMetrics(entry.analysis); updateReport(); updateButtons(); return entry.analysis; }
+  if (entry?.analysisPromise) return entry.analysisPromise;
+  const sourceBuffer = app.buffer;
   app.cancelRequested = false;
   els.processButton.disabled = true;
+  setStatus(`Analyzing ${entry?.file.name || "audio"} locally…`);
   showProgress("Measuring LUFS, loudness range and true peak…", 0);
-  const result = await analyzeBuffer(app.buffer, (progress) => {
+  const analysisPromise = analyzeBuffer(sourceBuffer, (progress) => {
     showProgress("Measuring locally in your browser…", progress * 0.48);
-  }, () => app.cancelRequested);
-  app.analysis = result;
-  const entry = active(); entry.analysis = result;
-  updateMetrics(result); updateReport(); renderQueue();
-  return result;
+  }, () => app.cancelRequested || active()?.id !== entry?.id);
+  if (entry) entry.analysisPromise = analysisPromise;
+  try {
+    const result = await analysisPromise;
+    if (active()?.id !== entry?.id) return result;
+    app.analysis = result;
+    if (entry) entry.analysis = result;
+    updateMetrics(result); updateReport(); renderQueue();
+    setStatus("Analysis complete. Your audio has not been modified.");
+    return result;
+  } finally {
+    if (entry?.analysisPromise === analysisPromise) entry.analysisPromise = null;
+    if (active()?.id === entry?.id) { hideProgress(); updateButtons(); }
+  }
 }
 
 async function resampleIfNeeded(buffer) {
