@@ -243,27 +243,16 @@ export function audioBufferToWav(buffer, bitDepth = 24) {
 }
 
 export function createGainProcessor(context, automations, onMeter) {
-  const analyser = context.createAnalyser();
-  analyser.fftSize = 2048;
-  const meter = new Float32Array(analyser.fftSize);
-  let node;
-  let gainNode;
-  let workletReady = false;
-  const canWorklet = Boolean(context.audioWorklet && typeof AudioWorkletNode !== "undefined");
-  const ready = canWorklet
-    ? context.audioWorklet.addModule(new URL("./gain-processor.js", import.meta.url)).then(() => { workletReady = true; }).catch(() => { workletReady = false; })
-    : Promise.resolve();
-  const analyserInput = context.createGain();
+  const gainNode = context.createGain();
   const splitter = context.createChannelSplitter(2);
   const leftAnalyser = context.createAnalyser(); leftAnalyser.fftSize = 2048;
   const rightAnalyser = context.createAnalyser(); rightAnalyser.fftSize = 2048;
   const leftMeter = new Float32Array(leftAnalyser.fftSize);
   const rightMeter = new Float32Array(rightAnalyser.fftSize);
-  const mute = context.createGain(); mute.gain.value = 0;
-  analyserInput.connect(splitter);
+  gainNode.connect(context.destination);
+  gainNode.connect(splitter);
   splitter.connect(leftAnalyser, 0);
   splitter.connect(rightAnalyser, 1);
-  leftAnalyser.connect(mute); rightAnalyser.connect(mute); mute.connect(context.destination);
   const drawMeter = () => {
     leftAnalyser.getFloatTimeDomainData(leftMeter);
     rightAnalyser.getFloatTimeDomainData(rightMeter);
@@ -273,44 +262,63 @@ export function createGainProcessor(context, automations, onMeter) {
     onMeter(leftPeak, rightPeak || leftPeak);
   };
   let meterFrame = 0;
-  const start = async (buffer, position, options = {}) => {
-    await ready;
-    if (node) { try { node.stop(); } catch {} node.disconnect(); node = null; }
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    if (workletReady) {
-      node = new AudioWorkletNode(context, "podcastready-gain");
-      node.port.postMessage({ type: "configure", automations, bypass: Boolean(options.bypass), constantDb: Number(options.constantDb) || 0 });
-      const startAt = context.currentTime + .025;
-      node.port.postMessage({ type: "start", startAt, offset: position });
-      source.connect(node);
-      node.connect(analyserInput);
-      node.connect(context.destination);
-      source.start(startAt, position);
-    } else {
-      gainNode = context.createGain();
-      gainNode.gain.value = options.bypass ? 10 ** ((Number(options.constantDb) || 0) / 20) : gainAtTime(position, automations);
-      source.connect(gainNode);
-      gainNode.connect(analyserInput);
-      gainNode.connect(context.destination);
-      const startAt = context.currentTime + .025;
-      source.start(startAt, position);
+  let source = null;
+  let playOffset = 0;
+  let playStartAt = 0;
+  let bypass = false;
+  let constantDb = 0;
+  const scheduleGain = (mediaPosition, contextTime) => {
+    const param = gainNode.gain;
+    param.cancelScheduledValues(contextTime);
+    const fixedGain = bypass ? 10 ** (constantDb / 20) : null;
+    if (fixedGain !== null) { param.setValueAtTime(fixedGain, contextTime); return; }
+    param.setValueAtTime(gainAtTime(mediaPosition, automations), contextTime);
+    const points = new Set([mediaPosition]);
+    for (const region of automations || []) {
+      if (region.end <= mediaPosition || !(region.end > region.start)) continue;
+      const fade = Math.max(0.02, Number(region.fade) || 0.25);
+      const from = Math.max(mediaPosition, region.start);
+      const to = region.end;
+      points.add(from); points.add(to);
+      points.add(Math.min(to, region.start + fade));
+      points.add(Math.max(from, region.end - fade));
+      for (let time = from + 0.02; time < to; time += 0.02) points.add(time);
     }
-    source.onended = () => { if (node) node.port.postMessage({ type: "stop" }); };
+    for (const time of [...points].sort((a, b) => a - b)) {
+      if (time <= mediaPosition) continue;
+      param.linearRampToValueAtTime(gainAtTime(time, automations), contextTime + time - mediaPosition);
+    }
+  };
+  const start = async (buffer, position, options = {}) => {
+    if (source) { try { source.stop(); } catch {} source.disconnect(); source = null; }
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    bypass = Boolean(options.bypass);
+    constantDb = Number(options.constantDb) || 0;
+    playOffset = position;
+    playStartAt = context.currentTime + 0.025;
+    scheduleGain(position, playStartAt);
+    source.connect(gainNode);
+    source.start(playStartAt, position);
+    source.onended = () => { source = null; };
     cancelAnimationFrame(meterFrame);
     const tick = () => { drawMeter(); meterFrame = requestAnimationFrame(tick); };
     meterFrame = requestAnimationFrame(tick);
-    return { source, node, startAt: context.currentTime + .025 };
+    return { source, startAt: playStartAt };
   };
   const stop = () => {
     cancelAnimationFrame(meterFrame);
-    if (node) { node.port.postMessage({ type: "stop" }); try { node.disconnect(); } catch {} node = null; }
-    if (gainNode) { try { gainNode.disconnect(); } catch {} gainNode = null; }
+    if (source) { try { source.stop(); } catch {} try { source.disconnect(); } catch {} source = null; }
+    try { gainNode.gain.cancelScheduledValues(context.currentTime); } catch {}
   };
   const update = (nextAutomations) => {
     automations = nextAutomations;
-    if (node) node.port.postMessage({ type: "configure", automations });
+    if (source) {
+      const now = context.currentTime;
+      const position = playOffset + Math.max(0, now - playStartAt);
+      scheduleGain(position, now);
+    }
   };
-  const close = () => { stop(); analyser.disconnect(); leftAnalyser.disconnect(); rightAnalyser.disconnect(); splitter.disconnect(); mute.disconnect(); analyserInput.disconnect(); };
+  const close = () => { stop(); gainNode.disconnect(); leftAnalyser.disconnect(); rightAnalyser.disconnect(); splitter.disconnect(); };
   return { start, stop, update, close };
 }
