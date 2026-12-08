@@ -411,6 +411,9 @@ body.room-music-playing .immersive-scene:before,body.room-music-playing .immersi
 body.spotify-connected .room-amp-status{background:transparent;box-shadow:none}
 body.spotify-connected .room-amp-status:after{background:repeating-radial-gradient(circle at center,#ffe0a0 0 25%,#e9802f 38%,transparent 72%) 0 0/20% 100% repeat-x;box-shadow:0 0 4px 1px #edaa5c,0 0 13px 2px #bd773f88}
 .room-spotify-connect-cta{white-space:nowrap;line-height:44px}
+/* Use compact web copies so the complete room and clerk render on Pages. */
+.immersive-scene:before,.immersive-scene:after{background-image:url('listening-room-clean.jpg')!important}
+.shop-staff-portrait{background-image:url('shop-clerk-small.png')!important}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
