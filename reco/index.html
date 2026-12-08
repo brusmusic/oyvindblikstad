@@ -407,6 +407,8 @@ body.room-music-playing .immersive-scene:before,body.room-music-playing .immersi
 .room-spotify-hotspot{left:38%!important;top:55%!important;width:29%!important;height:16%!important;right:auto!important;bottom:auto!important;background:transparent!important;box-shadow:none!important;border:0!important;font-size:0!important}
 .room-spotify-hotspot:after{display:none!important;content:none!important}
 .room-amp-status{position:absolute;z-index:8;left:47.5%;top:61.3%;width:11.7%;height:1.95%;display:block;object-fit:cover;object-position:50% 58%;pointer-events:none;opacity:1;transition:opacity .35s ease}
+body:not(.spotify-connected) .room-amp-status{filter:brightness(.46) saturate(.32)}
+body.spotify-connected .room-amp-status{filter:none}
 .room-spotify-connect-cta{white-space:nowrap;line-height:44px}
 /* Use compact web copies so the complete room and clerk render on Pages. */
 .immersive-scene:before,.immersive-scene:after{background-image:url('listening-room-clean.jpg')!important}
