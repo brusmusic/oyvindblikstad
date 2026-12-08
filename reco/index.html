@@ -143,7 +143,7 @@ body[data-focus="collection"] #listeningRoom:not(.hidden){filter:none;opacity:1;
 body.sleeve-idle .immersive-room{display:flex;align-items:center;justify-content:center}
 body.sleeve-idle #listeningRoom{visibility:hidden!important}
 .immersive-scene{position:relative;height:100dvh;aspect-ratio:768/1024;max-width:none;background:linear-gradient(90deg,#21150f,#573721 18%,#332217 45%,#4b2b1b 80%,#20130d);box-shadow:0 0 110px #0008}
-.immersive-scene:before,.immersive-scene:after{content:"";position:absolute;inset:0;background-image:url('../muli/listening-room.webp.PNG');background-size:200% 100%;background-repeat:no-repeat;transition:opacity 1s ease;pointer-events:none}
+.immersive-scene:before,.immersive-scene:after{content:"";position:absolute;inset:0;background-image:url('listening-room-clean.png');background-size:200% 100%;background-repeat:no-repeat;transition:opacity 1s ease;pointer-events:none}
 .immersive-scene:before{background-position:left center;opacity:1}
 .immersive-scene:after{background-position:right center;opacity:0}
 body.music-paused .immersive-scene:before{opacity:0}
@@ -161,7 +161,7 @@ body.music-paused .immersive-controls{filter:brightness(.72)}
 .immersive-room{opacity:0;transition:opacity 1s ease}
 body.sleeve-idle .immersive-room{opacity:1}
 @media(min-aspect-ratio:768/1024){.immersive-room{background:radial-gradient(ellipse at center,#4e3423,#120f0e)}.immersive-scene{height:100dvh}}
-@media(max-aspect-ratio:768/1024){.immersive-scene{height:100dvh;flex-shrink:0}}
+@media(max-aspect-ratio:768/1024){.immersive-scene{height:100dvh;width:100vw;aspect-ratio:auto;flex-shrink:0}}
 
 .collection-menu-button{background:transparent;border:1px solid #61716d;color:#e6e8d8;font-size:26px;line-height:1;padding:3px 12px}
 .collection-menu{background:#21383b;border:1px solid #52696b;border-radius:15px;padding:14px;margin:0 0 14px;max-width:440px}
@@ -341,7 +341,8 @@ body.spotify-connected .room-spotify-hotspot:after{background:#f9d6a0;box-shadow
 .room-library-grid{flex:1!important;padding:5px 6% 6px!important;gap:10px!important}
 .room-library-item{flex:0 0 clamp(95px,34%,145px)!important}
 .room-library-item img{max-height:145px!important}
-.room-shop-keys{position:absolute;z-index:7;left:83%;top:77%;width:12%;height:7%;border:0;background:transparent;color:#e3c6a4;cursor:pointer;font-size:22px;text-shadow:0 2px 5px #000c;transform:rotate(-24deg);opacity:.8}
+.room-shop-keys{display:none!important}
+.room-spotify-connect-cta{position:absolute;z-index:8;left:18%;right:18%;bottom:8.5%;min-height:44px;border:1px solid #d8bb80;border-radius:999px;background:#4a3a24e8;color:#f7e8cc;box-shadow:0 4px 18px #0008;font-family:inherit;font-size:15px;letter-spacing:.01em;cursor:pointer}.room-spotify-connect-cta:active{transform:scale(.98)}body.spotify-connected .room-spotify-connect-cta{display:none}
 .room-shop-keys:active{transform:rotate(-24deg) scale(.9)}
 
 /* Remove automatic five-second listening-room takeover and page scroll locking. */
@@ -390,8 +391,26 @@ body.room-music-playing .immersive-scene:before,body.room-music-playing .immersi
 .collection-backup{margin:20px 0;padding-top:16px;border-top:1px solid #40565b}.collection-backup h3{margin-top:0}.collection-backup .row{margin-top:12px}.collection-backup input{margin-bottom:8px}
 .album-quick-layer{position:fixed;inset:0;z-index:1500;background:#090d0dcc;display:flex;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(7px)}.album-quick-sheet{width:min(100%,520px);max-height:min(84dvh,760px);overflow:auto;padding:18px;border:1px solid #8c7559;border-radius:22px 22px 14px 14px;background:linear-gradient(145deg,#263a39,#17282b);box-shadow:0 18px 60px #000b}.album-quick-head{display:flex;align-items:center;gap:13px;margin-bottom:18px}.album-quick-head img{width:62px;height:62px;object-fit:cover;border-radius:8px}.album-quick-head div{min-width:0;flex:1}.album-quick-head strong,.album-quick-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.album-quick-head small{color:#b7cac8;margin-top:4px}.album-quick-head button{padding:7px 11px}.album-quick-section{border-top:1px solid #526462;padding:13px 0 4px}.album-quick-section h3{font-size:14px;margin:0 0 9px;color:#e4d4ba}.album-quick-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.album-quick-options.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.album-quick-options button{min-height:46px;padding:9px 10px;background:#344a48;color:#f4eee4;border:1px solid #60716a;font-size:13px}.album-quick-options button.selected{background:#b7e5bd;color:#142b20;border-color:#d6efcf}.album-quick-delete{width:100%;margin-top:14px;background:#4d302b;color:#ffe6dc;border:1px solid #81554a}.album-quick-hint{color:#b7cac8;font-size:12px;margin:0 0 12px}.import-choice-layer{position:fixed;inset:0;z-index:1600;background:#090d0dcc;display:grid;place-items:center;padding:18px;backdrop-filter:blur(7px)}.import-choice-card{width:min(100%,460px);padding:22px;border:1px solid #8c7559;border-radius:20px;background:#203336;box-shadow:0 18px 60px #000b}.import-choice-card h2{margin-bottom:9px}.import-choice-card p{font-size:14px}.import-choice-card .row{margin-top:16px}
 @media(min-width:650px){.album-quick-layer{align-items:center}.album-quick-sheet{border-radius:22px}}
-.wall-top-three{position:absolute;inset:0;z-index:6;pointer-events:none}.wall-top-slot{position:absolute;left:78%;width:14%;height:8.8%;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer}.wall-top-slot:nth-child(1){top:16%}.wall-top-slot:nth-child(2){top:26%}.wall-top-slot:nth-child(3){top:36%}.wall-top-slot img{width:100%;height:100%;object-fit:cover;transform:perspective(500px) rotateY(-5deg);box-shadow:3px 5px 12px #0009}.wall-top-slot:focus-visible{outline:2px solid #f4d39c}
+.wall-top-three{position:absolute;inset:0;z-index:6;pointer-events:none}.wall-top-slot{position:absolute;left:7.2%;width:16%;height:10.8%;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer}.wall-top-slot:nth-child(1){top:9.6%}.wall-top-slot:nth-child(2){top:23.2%}.wall-top-slot:nth-child(3){top:36.7%}.wall-top-slot img{width:100%;height:100%;object-fit:cover;transform:perspective(500px) rotateY(3deg);box-shadow:3px 5px 12px #0009}.wall-top-slot:focus-visible{outline:2px solid #f4d39c}.room-spotify-hotspot{left:18%!important;right:18%!important;top:auto!important;bottom:8.5%!important;width:auto!important;height:44px!important;border:1px solid #d8bb80!important;border-radius:999px!important;background:#4a3a24e8!important;color:#f7e8cc!important;box-shadow:0 4px 18px #0008!important;opacity:1!important;font-size:0!important}.room-spotify-hotspot:after{content:'Connect Spotify';font-family:inherit;font-size:15px;letter-spacing:.01em}
 
+/* The shop clerk is a replaceable layer, kept outside the shop background. */
+.shop-staff{position:relative;min-height:112px!important;align-items:flex-end!important;overflow:hidden;padding-right:112px!important}
+.shop-staff-copy{position:relative;z-index:2!important;display:block!important;flex:0 1 auto!important;width:fit-content;max-width:100%;padding:11px 12px!important;border-radius:10px;background:#1e1612c9;backdrop-filter:blur(4px)}
+.shop-staff-portrait{position:absolute!important;display:block!important;right:2px;bottom:-8px;width:118px;height:142px;padding:0!important;border-radius:0!important;background:transparent!important;background-image:url('shop-clerk.png');background-size:contain;background-repeat:no-repeat;background-position:center bottom;font-size:0!important;z-index:1}
+.shop-staff-portrait.is-hidden{display:none!important}
+.shop-staff strong,.shop-staff small{position:relative;z-index:2}
+@media(max-width:480px){.shop-staff{min-height:96px!important;padding-right:88px!important}.shop-staff-portrait{width:96px;height:120px;right:-2px}.shop-staff-copy{padding:9px 10px}.shop-staff strong{font-size:13px!important}.shop-staff small{font-size:10px!important}}
+.room-spotify-hotspot:after{white-space:nowrap;line-height:44px}
+
+/* Spotify power state is shown by the amplifier itself. The nearby lamp
+   remains part of the room-light layer and continues to dim with playback. */
+.room-spotify-hotspot{left:38%!important;top:55%!important;width:29%!important;height:16%!important;right:auto!important;bottom:auto!important;background:transparent!important;box-shadow:none!important;border:0!important;font-size:0!important}
+.room-spotify-hotspot:after{display:none!important;content:none!important}
+.room-amp-status{position:absolute;z-index:8;left:47.2%;top:60.7%;width:13%;height:1.6%;border-radius:999px;background:#020202f5;box-shadow:inset 0 1px 2px #000,0 1px 2px #000;pointer-events:none;transition:background .35s,box-shadow .35s}
+.room-amp-status:after{content:"";position:absolute;inset:28% 12%;border-radius:999px;background:repeating-radial-gradient(circle at center,#050403 0 18%,#000 20% 100%) 0 0/20% 100% repeat-x;transition:background .35s,box-shadow .35s}
+body.spotify-connected .room-amp-status{background:transparent;box-shadow:none}
+body.spotify-connected .room-amp-status:after{background:repeating-radial-gradient(circle at center,#ffe0a0 0 25%,#e9802f 38%,transparent 72%) 0 0/20% 100% repeat-x;box-shadow:0 0 4px 1px #edaa5c,0 0 13px 2px #bd773f88}
+.room-spotify-connect-cta{white-space:nowrap;line-height:44px}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
@@ -493,7 +512,7 @@ const LIBKEY='muli_personal_v2';
 let library={albums:[],rooms:['Stua'],favorites:[]},libraryView='all',activeRoom='Stua',shopAlbums=[],detailAlbum=null,detailRequest=0;
 try{const data=JSON.parse(localStorage.getItem(LIBKEY)||'null');if(data&&Array.isArray(data.albums)){library={albums:data.albums.filter(a=>a&&typeof a.id==='string'),rooms:Array.isArray(data.rooms)?data.rooms:['Stua'],favorites:Array.isArray(data.favorites)?data.favorites:[]}}}catch(e){}
 if(!library.rooms.includes('Stua'))library.rooms.unshift('Stua');
-const WALL_TOP_KEY='reco_wall_top_three_v1';let wallTopThree=[null,null,null];try{const saved=JSON.parse(localStorage.getItem(WALL_TOP_KEY)||'[]');if(Array.isArray(saved))wallTopThree=Array.from({length:3},(_,i)=>typeof saved[i]==='string'&&library.albums.some(a=>a.id===saved[i])?saved[i]:null)}catch{}function saveWallTopThree(){try{localStorage.setItem(WALL_TOP_KEY,JSON.stringify(wallTopThree))}catch{}}function renderWallTopThree(){const root=$('wallTopThree');if(!root)return;root.replaceChildren();wallTopThree.forEach((id,i)=>{const album=library.albums.find(a=>a.id===id);if(!album)return;const b=document.createElement('button');b.type='button';b.className='wall-top-slot';b.setAttribute('aria-label','Spill '+album.name+' av '+album.artist);const img=document.createElement('img');img.src=album.image||'';img.alt=album.name;b.append(img);b.onclick=()=>{wallTopThree[i]=null;saveWallTopThree();renderWallTopThree();roomSelectAlbum(album);closeRoomLibrary();openRoomHome()};root.append(b)})}function assignWallRecord(slot,id){wallTopThree=wallTopThree.map((value,index)=>index!==slot&&value===id?null:value);wallTopThree[slot]=id;saveWallTopThree();renderWallTopThree()}
+const WALL_TOP_KEY='reco_wall_top_three_v1';let wallTopThree=[null,null,null];try{const saved=JSON.parse(localStorage.getItem(WALL_TOP_KEY)||'[]');if(Array.isArray(saved))wallTopThree=Array.from({length:3},(_,i)=>typeof saved[i]==='string'&&library.albums.some(a=>a.id===saved[i])?saved[i]:null)}catch{}function saveWallTopThree(){try{localStorage.setItem(WALL_TOP_KEY,JSON.stringify(wallTopThree))}catch{}}function renderWallTopThree(){const root=$('wallTopThree');if(!root)return;root.replaceChildren();wallTopThree.forEach((id,i)=>{const album=library.albums.find(a=>a.id===id);if(!album)return;const b=document.createElement('button');b.type='button';b.className='wall-top-slot';b.setAttribute('aria-label','Spill '+album.name+' av '+album.artist);const img=document.createElement('img');img.src=album.image||'';img.alt=album.name;b.append(img);b.onclick=()=>{roomSelectAlbum(album);closeRoomLibrary();openRoomHome()};root.append(b)})}function assignWallRecord(slot,id){wallTopThree=wallTopThree.map((value,index)=>index!==slot&&value===id?null:value);wallTopThree[slot]=id;saveWallTopThree();renderWallTopThree()}
 function saveLibrary(){wallTopThree=wallTopThree.map(id=>library.albums.some(a=>a.id===id)?id:null);saveWallTopThree();renderWallTopThree();try{localStorage.setItem(LIBKEY,JSON.stringify(library))}catch(e){personalNote('Kunne ikke lagre samlingen på denne enheten.')}}
 function personalNote(message){$('personalMessage').textContent=message}
 function cleanAlbum(a){return{id:String(a.id),uri:String(a.uri||'spotify:album:'+a.id),name:String(a.name||''),artist:(a.artists||[]).map(x=>x.name).join(', '),artistId:a.artists?.[0]?.id||'',label:a.label||'',image:a.images?.[0]?.url||'',year:String(a.release_date||'').slice(0,4),type:a.album_type||'album',added:Date.now(),rooms:['Stua']}}
@@ -1121,6 +1140,78 @@ $('toggle').onclick=playSelectedOrToggle;
 $('previousTrack').onclick=()=>player?.previousTrack().catch(e=>personalNote('Kunne ikke gå til forrige spor: '+e.message));
 $('nextTrack').onclick=()=>player?.nextTrack().catch(e=>personalNote('Kunne ikke gå til neste spor: '+e.message));
 async function boot(){readProfiles();renderWallTopThree();try{auth=JSON.parse(sessionStorage.getItem('muli_auth')||'null')}catch{}updateAuth();try{await handleCallback();if(auth){const me=await api('me');$('account').textContent='Innlogget som '+(me.display_name||me.id);startPlayer()}else status('Koble til Spotify under Innstillinger for å søke etter musikk.')}catch(e){status(e.message)}}boot();
+/* Keep the shop clerk and her copy as a replaceable UI object.  A future
+   shop character can be swapped with recoShopStaff.set('name') without
+   touching the room artwork or the store layout. */
+const recoShopStaffVariants={
+  maja:{portrait:'shop-clerk.png',name:'Maja',message:'Ta deg tid. Her kan du lytte før du velger.'},
+  ola:{portrait:'shop-clerk.png',name:'Ola',message:'Jeg finner gjerne en plate som passer rommet ditt.'}
+};
+function renderRecoShopStaff(staff='maja'){
+ const card=document.querySelector('.shop-staff');
+ if(!card)return;
+ const variant=typeof staff==='string'?(recoShopStaffVariants[staff]||recoShopStaffVariants.maja):staff;
+ const portraits=[...card.querySelectorAll('.shop-staff-portrait')];
+ const portrait=portraits[0]||document.createElement('span');
+ portrait.className='shop-staff-portrait';
+ portrait.id='shopStaffPortrait';
+ portrait.setAttribute('role','img');
+ portrait.setAttribute('aria-label',variant.name||'Ekspeditør');
+ portrait.dataset.staffPortrait=variant.portrait||'';
+ portrait.style.backgroundImage=variant.portrait?`url('${variant.portrait}')`:'';
+ if(!portrait.isConnected)card.append(portrait);
+ portraits.slice(1).forEach(node=>node.remove());
+ const copy=card.querySelector(':scope > div')||document.createElement('div');
+ copy.id='shopStaffCopy';copy.classList.add('shop-staff-copy');
+ const name=copy.querySelector('strong')||document.createElement('strong');
+ name.id='shopStaffName';name.textContent=variant.name||'Ekspeditør';
+ const message=copy.querySelector('small')||document.createElement('small');
+ message.id='shopStaffMessage';message.textContent=variant.message||'';
+ copy.replaceChildren(name,message);
+ if(!copy.isConnected)card.append(copy);
+ card.dataset.staffKey=typeof staff==='string'?staff:'custom';
+}
+window.recoShopStaff={variants:recoShopStaffVariants,set:renderRecoShopStaff};
+renderRecoShopStaff('maja');
+/* The hotspot is still clickable for Spotify login, but the visible status
+   now lives on the amplifier rather than as a separate indicator dot. */
+const roomAmpStatus=document.createElement('span');
+roomAmpStatus.id='roomAmpStatus';
+roomAmpStatus.className='room-amp-status';
+roomAmpStatus.setAttribute('role','img');
+roomAmpStatus.setAttribute('aria-label','Forsterker: Spotify ikke tilkoblet');
+$('roomSpotifyHotspot')?.setAttribute('aria-label','Åpne Spotify-tilkobling via forsterkeren');
+document.querySelector('.immersive-scene')?.append(roomAmpStatus);
+const roomConnectCta=document.createElement('button');
+roomConnectCta.type='button';
+roomConnectCta.className='room-spotify-connect-cta';
+roomConnectCta.textContent='Connect Spotify';
+roomConnectCta.setAttribute('aria-label','Koble til Spotify');
+roomConnectCta.onclick=()=>$('roomSpotifyHotspot').click();
+document.querySelector('.immersive-scene')?.append(roomConnectCta);
+function refreshRoomAmpStatus(){
+ const connected=!!auth;
+ roomAmpStatus.setAttribute('aria-label',connected?'Forsterker: Spotify tilkoblet':'Forsterker: Spotify ikke tilkoblet');
+ roomAmpStatus.dataset.power=connected?'on':'off';
+ roomConnectCta.classList.toggle('hidden',connected);
+}
+refreshRoomAmpStatus();
+new MutationObserver(refreshRoomAmpStatus).observe(document.body,{attributes:true,attributeFilter:['class']});
+function markSpotifyDisconnected(){
+ auth=null;
+ try{sessionStorage.removeItem('muli_auth')}catch(e){}
+ updateAuth();
+}
+const recoApi=api;
+api=async function(path,options={}){
+ try{return await recoApi(path,options)}
+ catch(error){if(/401|ikke autorisert|token/i.test(String(error?.message||'')))markSpotifyDisconnected();throw error}
+};
+const recoToken=token;
+token=async function(){
+ try{return await recoToken()}
+ catch(error){markSpotifyDisconnected();throw error}
+};
 const recoWelcome=$('recoWelcome');
 function closeRecoWelcome(hideNextTime=false){recoWelcome.classList.remove('is-open');if(hideNextTime){try{localStorage.setItem('reco_welcome_hidden_v1','1')}catch(e){}}}
 $('recoWelcomeContinue').onclick=()=>closeRecoWelcome();
