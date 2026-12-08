@@ -406,18 +406,12 @@ body.room-music-playing .immersive-scene:before,body.room-music-playing .immersi
    remains part of the room-light layer and continues to dim with playback. */
 .room-spotify-hotspot{left:38%!important;top:55%!important;width:29%!important;height:16%!important;right:auto!important;bottom:auto!important;background:transparent!important;box-shadow:none!important;border:0!important;font-size:0!important}
 .room-spotify-hotspot:after{display:none!important;content:none!important}
-.room-amp-status{position:absolute;z-index:8;left:47.2%;top:60.7%;width:13%;height:1.6%;border-radius:999px;background:#020202f5;box-shadow:inset 0 1px 2px #000,0 1px 2px #000;pointer-events:none;transition:background .35s,box-shadow .35s}
-.room-amp-status:after{content:"";position:absolute;inset:28% 12%;border-radius:999px;background:repeating-radial-gradient(circle at center,#050403 0 18%,#000 20% 100%) 0 0/20% 100% repeat-x;transition:background .35s,box-shadow .35s}
-body.spotify-connected .room-amp-status{background:transparent;box-shadow:none}
-body.spotify-connected .room-amp-status:after{background:repeating-radial-gradient(circle at center,#ffe0a0 0 25%,#e9802f 38%,transparent 72%) 0 0/20% 100% repeat-x;box-shadow:0 0 4px 1px #edaa5c,0 0 13px 2px #bd773f88}
+.room-amp-status{position:absolute;z-index:8;left:47.5%;top:61.3%;width:11.7%;height:1.95%;display:block;object-fit:cover;object-position:50% 58%;pointer-events:none;opacity:1;transition:opacity .35s ease}
 .room-spotify-connect-cta{white-space:nowrap;line-height:44px}
 /* Use compact web copies so the complete room and clerk render on Pages. */
 .immersive-scene:before,.immersive-scene:after{background-image:url('listening-room-clean.jpg')!important}
 .shop-staff-portrait{background-image:url('shop-clerk-small.png')!important}
-/* Use real display pixels for the amplifier's power state. */
-.room-amp-status{left:47.5%;top:61.3%;width:11.7%;height:1.95%;border-radius:0;background:url('amp-off.jpg') center/100% 100% no-repeat;box-shadow:none}
-.room-amp-status:after{display:none}
-body.spotify-connected .room-amp-status{background-image:url('amp-on.jpg');box-shadow:none}
+/* Use the paired amplifier photographs for Spotify power state. */
 /* Covers sit on the shelf, lean into the wall, and fade with the room. */
 .wall-top-slot{display:flex;align-items:flex-end;transform-style:preserve-3d}
 .wall-top-slot img{height:94%;align-self:flex-end;transform:perspective(700px) rotateY(7deg) rotateX(1.5deg);transform-origin:bottom center;box-shadow:4px 7px 9px #000b,0 1px 0 #d8b98b66;transition:filter 2.5s ease,transform .35s ease}
@@ -1186,11 +1180,11 @@ window.recoShopStaff={variants:recoShopStaffVariants,set:renderRecoShopStaff};
 renderRecoShopStaff('maja');
 /* The hotspot is still clickable for Spotify login, but the visible status
    now lives on the amplifier rather than as a separate indicator dot. */
-const roomAmpStatus=document.createElement('span');
+const roomAmpStatus=document.createElement('img');
 roomAmpStatus.id='roomAmpStatus';
 roomAmpStatus.className='room-amp-status';
-roomAmpStatus.setAttribute('role','img');
-roomAmpStatus.setAttribute('aria-label','Forsterker: Spotify ikke tilkoblet');
+roomAmpStatus.src='amp-off.jpg';
+roomAmpStatus.alt='Forsterker: Spotify ikke tilkoblet';
 $('roomSpotifyHotspot')?.setAttribute('aria-label','Åpne Spotify-tilkobling via forsterkeren');
 document.querySelector('.immersive-scene')?.append(roomAmpStatus);
 const roomConnectCta=document.createElement('button');
@@ -1202,7 +1196,9 @@ roomConnectCta.onclick=()=>$('roomSpotifyHotspot').click();
 document.querySelector('.immersive-scene')?.append(roomConnectCta);
 function refreshRoomAmpStatus(){
  const connected=!!auth;
- roomAmpStatus.setAttribute('aria-label',connected?'Forsterker: Spotify tilkoblet':'Forsterker: Spotify ikke tilkoblet');
+ const nextSrc=connected?'amp-on.jpg':'amp-off.jpg';
+ if(!roomAmpStatus.src.endsWith(nextSrc))roomAmpStatus.src=nextSrc;
+ roomAmpStatus.alt=connected?'Forsterker: Spotify tilkoblet':'Forsterker: Spotify ikke tilkoblet';
  roomAmpStatus.dataset.power=connected?'on':'off';
  roomConnectCta.classList.toggle('hidden',connected);
 }
