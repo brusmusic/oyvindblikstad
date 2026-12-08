@@ -414,6 +414,14 @@ body.spotify-connected .room-amp-status:after{background:repeating-radial-gradie
 /* Use compact web copies so the complete room and clerk render on Pages. */
 .immersive-scene:before,.immersive-scene:after{background-image:url('listening-room-clean.jpg')!important}
 .shop-staff-portrait{background-image:url('shop-clerk-small.png')!important}
+/* Use real display pixels for the amplifier's power state. */
+.room-amp-status{left:47.5%;top:61.3%;width:11.7%;height:1.95%;border-radius:0;background:url('amp-off.jpg') center/100% 100% no-repeat;box-shadow:none}
+.room-amp-status:after{display:none}
+body.spotify-connected .room-amp-status{background-image:url('amp-on.jpg');box-shadow:none}
+/* Covers sit on the shelf, lean into the wall, and fade with the room. */
+.wall-top-slot{display:flex;align-items:flex-end;transform-style:preserve-3d}
+.wall-top-slot img{height:94%;align-self:flex-end;transform:perspective(700px) rotateY(7deg) rotateX(1.5deg);transform-origin:bottom center;box-shadow:4px 7px 9px #000b,0 1px 0 #d8b98b66;transition:filter 2.5s ease,transform .35s ease}
+body.room-music-playing .wall-top-slot img{filter:brightness(.42)}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
