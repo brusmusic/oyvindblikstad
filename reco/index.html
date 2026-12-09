@@ -967,14 +967,24 @@ function roomApplyPlayback(note){
  ambientSpotifyPlaying=roomPlaying;
  ambientApply();
 }
-function roomSelectAlbum(album){
- roomPlaybackBusy=false;
- // Selecting a record does not start it, and doesn't change Spotify's playback automatically.
- // If Spotify is already playing, pause it when selecting another source/record.
- if(roomPlaying&&player){player.pause().catch(()=>{});}
- setRoomAlbum(album);
- $('immersiveCoverToggle').classList.toggle('cover-placeholder',!album.image);
- roomApplyPlayback();
+async function roomFadeOut(){
+ const p=player;if(!p?.getVolume||!p?.setVolume)return null;
+ let volume;try{volume=await p.getVolume();const start=Date.now();for(let i=1;i<=6;i++){await new Promise(resolve=>setTimeout(resolve,Math.max(0,start+i*50-Date.now())));await p.setVolume(volume*(1-i/6));}return volume;}catch{if(typeof volume==='number')try{await p.setVolume(volume)}catch{}return null}
+}
+async function roomRestoreVolume(volume){if(volume!==null&&player?.setVolume)try{await player.setVolume(volume)}catch{}}
+async function roomSelectAlbum(album){
+ if(roomPlaybackBusy)return;
+ const wasPlaying=roomPlaying;
+ if(wasPlaying&&playingAlbumId===album.id)return;
+ roomPlaybackBusy=true;
+ let volume=null;
+ try{
+  if(wasPlaying){volume=await roomFadeOut();if(player)await player.pause();else await api('me/player/pause',{method:'PUT'});}
+  setRoomAlbum(album);
+  $('immersiveCoverToggle').classList.toggle('cover-placeholder',!album.image);
+  if(wasPlaying)await playAlbum(album);else roomApplyPlayback();
+ }catch(e){roomApplyPlayback('Spotify-feil: '+e.message)}
+ finally{await roomRestoreVolume(volume);roomPlaybackBusy=false;roomApplyPlayback();}
 }
 async function readRoomSpotifyState(){
  try{
@@ -1042,10 +1052,13 @@ async function roomToggleTurntable(){
   if(sameAlbum){
    playingAlbumId=roomAlbum.id;
    if(isPlaying){
+    const volume=await roomFadeOut();
+    try{
     if(live?.source==='sdk')await player.pause();
     else if(live)await api('me/player/pause',{method:'PUT'});
     else if(player)await player.pause();
     else{note='Spotify-spilleren er ikke tilgjengelig.';return}
+    }finally{await roomRestoreVolume(volume);}
     const confirmed=await waitForRoomSpotifyState(roomAlbum.id,true);
     if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
     else note='Venter på bekreftelse fra Spotify …';
