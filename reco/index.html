@@ -1178,8 +1178,8 @@ renderRecoShopStaff('maja');
 const roomAmpStatus=document.createElement('img');
 roomAmpStatus.id='roomAmpStatus';
 roomAmpStatus.className='room-amp-status';
-roomAmpStatus.src='amp-off.jpg';
-for(const src of ['amp-off.jpg','amp-on.jpg']){const img=new Image();img.src=src;}
+roomAmpStatus.src='amp-off.png';
+for(const src of ['amp-off.png','amp-on.png']){const img=new Image();img.src=src;}
 roomAmpStatus.alt='Forsterker: Spotify ikke tilkoblet';
 $('roomSpotifyHotspot')?.setAttribute('aria-label','Åpne Spotify-tilkobling via forsterkeren');
 document.querySelector('.immersive-scene')?.append(roomAmpStatus);
@@ -1192,7 +1192,7 @@ roomConnectCta.onclick=()=>$('roomSpotifyHotspot').click();
 document.querySelector('.immersive-scene')?.append(roomConnectCta);
 function refreshRoomAmpStatus(){
  const connected=!!auth;
- const nextSrc=connected?'amp-on.jpg':'amp-off.jpg';
+ const nextSrc=connected?'amp-on.png':'amp-off.png';
  if(!roomAmpStatus.src.endsWith(nextSrc))roomAmpStatus.src=nextSrc;
  roomAmpStatus.alt=connected?'Forsterker: Spotify tilkoblet':'Forsterker: Spotify ikke tilkoblet';
  roomAmpStatus.dataset.power=connected?'on':'off';
