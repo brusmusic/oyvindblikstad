@@ -494,7 +494,7 @@ body[data-focus="shop"] #shopPanel .shop-wishlist-bar{display:none}
  <div class="room-hint"><button type="button" class="secondary" id="saveRoomAlbum">＋ Legg i platesamlingen</button><button type="button" class="secondary" id="openTracklist">Sporliste</button><button type="button" class="secondary" id="openArtistBio">Artistens historie</button><button type="button" class="secondary" id="openDiscography">Diskografi ↓</button></div><div class="stage-nav"><button type="button" class="secondary" id="goCollection">↑ Tilbake til platesamlingen</button></div>
 </section>
 <section id="discographyPanel" class="panel hidden" aria-label="Artistens diskografi"><div class="row between"><h2 id="discographyTitle">Diskografi</h2><button type="button" id="closeDiscography" class="secondary">Lukk</button></div><p class="small" id="discographyStatus"></p><div id="discographyAlbums" class="discography-grid"></div></section><section class="panel hidden focus-stage" data-stage="bio" id="artistBio" aria-live="polite"></section><div id="immersiveRoom" class="immersive-room" aria-label="Lytterom" aria-hidden="true"><div class="immersive-scene"><div class="room-frame-overlay" aria-hidden="true"></div><div class="room-plant-overlay" aria-hidden="true"></div><div id="wallTopThree" class="wall-top-three" aria-label="Topp tre plater"></div><button type="button" class="immersive-cover-frame" id="immersiveCoverToggle" aria-label="Pause eller spill av" title="Trykk på coveret for å starte eller pause musikken"><img id="immersiveCover" class="hidden" alt="Albumcover"></button><button class="ambient-open-btn" id="ambientOpen" type="button" aria-label="Gå til vindu og peis">☁ Vindu og peis ‹</button><div class="ambient-panel" id="ambientPanel" aria-label="Vindu og peis"><button type="button" class="ambient-back" id="ambientBack">← Lytterommet</button><h2>Ved vinduet</h2><p>Vindu og peis lever videre når musikken stopper.</p><div class="ambient-window" id="ambientWindow" role="button" tabindex="0" aria-label="Åpne eller lukk vinduet">🌧️</div><div class="ambient-row"><button id="ambientWindowButton">Åpne vinduet</button><select id="ambientWeather" aria-label="Testvær"><option value="rain">🌧 Regn</option><option value="wind">🌬 Vind</option><option value="sun">☀ Sol</option><option value="snow">❄ Snø</option></select></div><div class="ambient-fire" id="ambientFire" role="button" tabindex="0" aria-label="Tenn eller slukk peisen">🔥</div><button id="ambientFireButton">Tenn peisen</button><p id="ambientStatus" aria-live="polite">Trykk på vinduet eller peisen for å høre rommet.</p><p>Lydene er foreløpig syntetiske testlyder. Spotify-avspilling demper romlyden.</p></div><button type="button" class="immersive-turntable" id="immersiveTurntable" aria-label="Start eller pause platespilleren"><span id="turntableLabel">▶ Spill plate</span></button><button type="button" class="room-library-open" id="roomLibraryOpen">▦ Platesamlingen ›</button><button type="button" class="room-library-backdrop" id="roomLibraryBackdrop" aria-label="Tilbake til lytterommet"></button><div class="room-library-overlay" id="roomLibraryOverlay" aria-label="Min platesamling"><div class="room-library-head"><h2 id="roomLibraryTitle">Platesamlingen</h2><button type="button" id="roomLibraryClose" aria-label="Lukk platesamlingen">✕</button></div><div class="room-library-actions"><button type="button" id="roomLibrarySpotify" aria-label="Åpne platebutikken">＋</button></div><div class="room-library-grid" id="roomLibraryGrid"></div><p class="room-library-empty hidden" id="roomLibraryEmpty">Samlingen er tom. Legg til plater fra platebutikken.</p></div><button type="button" class="room-shop-keys" id="roomShopKeys" aria-label="Gå til platebutikken" title="Platebutikken">🔑</button><button type="button" class="room-spotify-hotspot" id="roomSpotifyHotspot" aria-label="Spotify-tilkobling"></button><div class="room-spotify-panel" id="roomSpotifyPanel"><div id="roomSpotifyState">Spotify</div><button type="button" id="roomSpotifyConnect">Koble til Spotify</button><button type="button" id="roomSpotifyClose">Lukk</button></div><button type="button" class="room-record-shelf" id="roomRecordShelf" aria-label="Åpne platesamlingen"></button><div class="room-play-status" id="roomPlayStatus" aria-live="polite">Velg en plate i samlingen</div><div class="immersive-controls"><button id="immersivePrevious" aria-label="Forrige spor">⏮</button><button id="immersiveNext" aria-label="Neste spor">⏭</button></div></div><div class="immersive-dimmer"></div></div><section class="panel hidden focus-stage" data-stage="details" id="albumDetail" aria-live="polite"></section>
-<section class="panel hidden focus-stage" data-stage="shop" id="shopPanel"><div class="shop-room-nav"><button type="button" id="shopRoomExit" aria-label="Tilbake til lytterommet">←</button><span>ReCo</span><span style="width:38px"></span></div><div class="shop-counter"><div class="shop-staff"><span class="shop-staff-portrait">👨🏻‍🦳</span><div><strong>Velkommen til platebutikken</strong><small>Ta deg tid. Her kan du lytte før du velger.</small></div><span class="shop-staff-portrait">👩🏻</span></div></div><form id="albumSearchForm" class="row"><input id="albumQuery" placeholder="Søk etter artist eller album" required style="flex:1;min-width:170px"><button type="submit">Finn plater</button></form><p class="small" id="albumSearchStatus">Koble til Spotify under Innstillinger for å søke etter album.</p><div class="shop-wishlist-bar"><button type="button" id="shopWishlistToggle">♡ Ønskeliste <span id="shopWishlistCount">0</span></button><button type="button" id="shopAllToggle">Alle plater</button><button type="button" id="shopBackRoom">← Lytterommet</button></div><p class="small" id="shopPreviewStatus" aria-live="polite"></p><div id="shopGrid" class="album-grid"></div><section id="spotifyTips" class="shop-tips hidden"><div class="row between"><h2>Hjelp fra Maja</h2><button type="button" class="secondary" id="refreshTips">Finn flere album fra mine artister</button></div><p class="small">Jeg kan lete etter flere album fra artister du allerede har i samlingen.</p><p class="small" id="tipsStatus"></p><div id="tipsGrid" class="album-grid"></div></section></section>
+<section class="panel hidden focus-stage" data-stage="shop" id="shopPanel"><div class="shop-room-nav"><button type="button" id="shopRoomExit" aria-label="Tilbake til lytterommet">←</button><span>ReCo</span><span style="width:38px"></span></div><div class="shop-counter"><div class="shop-staff"><span class="shop-staff-portrait">👨🏻‍🦳</span><div><strong>Velkommen til platebutikken</strong><small>Ta deg tid. Her kan du lytte før du velger.</small></div><span class="shop-staff-portrait">👩🏻</span></div></div><form id="albumSearchForm" class="row"><input id="albumQuery" placeholder="Søk etter artist eller album" required style="flex:1;min-width:170px"><button type="submit">Finn plater</button></form><p class="small" id="albumSearchStatus">Koble til Spotify under Innstillinger for å søke etter album.</p><div class="shop-wishlist-bar"><button type="button" id="shopWishlistToggle">♡ Ønskeliste <span id="shopWishlistCount">0</span></button><button type="button" id="shopAllToggle">Alle plater</button><button type="button" id="shopBackRoom">← Lytterommet</button></div><p class="small" id="shopPreviewStatus" aria-live="polite"></p><div id="shopGrid" class="album-grid"></div><section id="spotifyTips" class="shop-tips hidden"><div class="row between"><h2>Hjelp fra Maja</h2><button type="button" class="secondary" id="refreshTips">Finn plater</button></div><p class="small">Hva har du lyst til å høre på i dag?</p><div class="row" style="gap:8px;flex-wrap:wrap"><label>Sjanger <select id="majaGenre"><option value="jazz">Jazz</option><option value="classical">Klassisk</option><option value="rock">Rock</option><option value="pop">Pop</option><option value="soul">Soul</option><option value="electronic">Elektronisk</option><option value="folk">Folk</option><option value="blues">Blues</option><option value="">Alle sjangre</option></select></label><label>Hva ser du etter? <select id="majaMode"><option value="classic">Klassikere</option><option value="new">Nye utgivelser</option><option value="rare">Skjulte perler</option><option value="random">Overrask meg</option></select></label></div><p class="small" id="tipsStatus"></p><div id="tipsGrid" class="album-grid"></div></section></section>
 <p id="personalMessage" class="personal-message" role="status"></p>
 </section>
 <div id="legacyPrototype" class="hidden"><div class="eyebrow">Tidligere prototype · enkeltsanger</div><h1>Hva skal vi høre<br>på i dag?</h1><p>Finn musikk som skaper minner, ro og glede.</p>
@@ -892,25 +892,39 @@ async function showArtistBio(){
 }
 
 let tipsLoaded=false;
+let majaPool=[],majaKey='',majaOffset=0,majaBusy=false,majaSeen=new Set();
 async function loadSpotifyTips(){
- const grid=$('tipsGrid'),label=$('tipsStatus');
- if(!auth){label.textContent='Koble til Spotify under Innstillinger for å få tips.';return}
- if(!library.albums.length){label.textContent='Legg til noen plater først, så finner vi musikk fra beslektede artistsøk.';return}
- label.textContent='Ser etter flere album …';$('refreshTips').disabled=true;
+ const grid=$('tipsGrid'),label=$('tipsStatus'),button=$('refreshTips');
+ if(majaBusy)return;
+ if(!auth){label.textContent='Koble til Spotify først.';return}
+ const genre=$('majaGenre').value,mode=$('majaMode').value,key=genre+'|'+mode;
+ if(key!==majaKey){majaKey=key;majaPool=[];majaSeen.clear();majaOffset=0;}
+ majaBusy=true;button.disabled=true;label.textContent='Jeg leter etter plater …';
  try{
-  const artists=[...new Set(library.albums.map(a=>a.artist.split(',')[0].trim()).filter(Boolean))].slice(0,5);
-  const candidates=[];
-  for(const artist of artists){
-   const data=await api('search?'+new URLSearchParams({q:'artist:"'+artist+'"',type:'album',limit:'10'}));
-   candidates.push(...(data.albums?.items||[]).map(cleanAlbum))
+  if(majaPool.length<3){
+   const year=new Date().getFullYear();
+   const filter=mode==='new'?'tag:new':mode==='rare'?'tag:hipster':mode==='classic'?'year:1950-'+(year-25):'';
+   const query=[genre?'genre:"'+genre+'"':'',(mode==='new'||mode==='rare')?'':filter].filter(Boolean).join(' ')||'year:1950-'+year;
+   const data=await api('search?'+new URLSearchParams({q:query,type:'track',limit:'10',offset:String(majaOffset)}));
+   const tracks=data.tracks?.items||[];
+   majaOffset+=tracks.length;
+   let albums=[...new Map(tracks.map(t=>t.album).filter(a=>a&&a.album_type==='album').map(a=>[a.id,a])).values()];
+   if(mode==='new'||mode==='rare'){
+    const names=[...new Set(tracks.flatMap(t=>t.artists||[]).map(a=>a.name))].slice(0,4);
+    albums=[];
+    for(const name of names){
+     const d=await api('search?'+new URLSearchParams({q:'artist:"'+name+'" '+filter,type:'album',limit:'10'}));
+     albums.push(...(d.albums?.items||[]).filter(a=>a.album_type==='album'));
+    }
+   }
+   for(const a of albums){if(!majaSeen.has(a.id)){majaSeen.add(a.id);majaPool.push(cleanAlbum(a));}}
+   if(mode==='random')for(let i=majaPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[majaPool[i],majaPool[j]]=[majaPool[j],majaPool[i]];}
   }
-  const owned=new Set(library.albums.map(a=>a.id));
-  const unique=[...new Map(candidates.filter(a=>!owned.has(a.id)).map(a=>[a.id,a])).values()].slice(0,20);
-  grid.replaceChildren(...unique.map(a=>shopAlbumCard(a)));
-  label.textContent=unique.length?'Flere album fra artister i samlingen din.':'Fant ingen nye album fra artistene i samlingen.';
-  tipsLoaded=true;
- }catch(e){label.textContent='Kunne ikke hente tips: '+e.message}
- finally{$('refreshTips').disabled=false}
+  const batch=majaPool.splice(0,3);grid.replaceChildren(...batch.map(shopAlbumCard));
+  label.textContent=batch.length?(mode==='classic'?'Her er noen eldre album innen sjangeren.':'Her er noen plater jeg fant til deg.'):'Jeg fant ingen flere plater akkurat nå. Prøv en annen sjanger.';
+  button.textContent='Finn flere plater';
+ }catch(e){label.textContent='Jeg fikk ikke hentet plater: '+e.message}
+ finally{majaBusy=false;button.disabled=false}
 }
 $('refreshTips').onclick=loadSpotifyTips;
 
