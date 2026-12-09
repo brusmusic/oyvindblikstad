@@ -431,6 +431,11 @@ body.room-music-playing .wall-top-slot img{filter:brightness(.1)}
 .room-amp-status,.room-spotify-hotspot{left:39.67%!important;top:58.375%!important;width:28.33%!important;height:5.25%!important;right:auto!important;bottom:auto!important}
 .room-amp-status{object-fit:fill;filter:none!important}
 .room-spotify-hotspot{z-index:9;border-radius:0!important;min-height:0!important;padding:0!important}
+
+/* Exclude the central seam of the paired room artwork in both lighting states. */
+.immersive-scene:before,.immersive-scene:after{background-size:203% 100%!important}
+.immersive-scene:before{background-position:left center!important}
+.immersive-scene:after{background-position:right center!important}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
