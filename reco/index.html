@@ -423,9 +423,9 @@ body.room-music-playing .wall-top-slot img{filter:brightness(.1)}
 .immersive-cover-frame{left:34.83%;top:16.25%;width:34.5%;height:auto;aspect-ratio:1;box-shadow:none}
 .immersive-cover-frame img{object-fit:cover}
 .wall-top-slot{left:7.2%;width:16%;height:auto;aspect-ratio:1;top:auto!important}
-.wall-top-slot:nth-child(1){bottom:79.25%}
-.wall-top-slot:nth-child(2){bottom:65.125%}
-.wall-top-slot:nth-child(3){bottom:50%}
+.wall-top-slot[data-shelf="1"]{bottom:79.25%}
+.wall-top-slot[data-shelf="2"]{bottom:65.125%}
+.wall-top-slot[data-shelf="3"]{bottom:50%}
 .wall-top-slot img{height:100%;object-fit:cover}
 .room-record-shelf{left:38.33%;top:65%;width:31.67%;height:9.75%}
 .room-amp-status,.room-spotify-hotspot{left:39.67%!important;top:58.375%!important;width:28.33%!important;height:5.25%!important;right:auto!important;bottom:auto!important}
@@ -537,7 +537,7 @@ const LIBKEY='muli_personal_v2';
 let library={albums:[],rooms:['Stua'],favorites:[]},libraryView='all',activeRoom='Stua',shopAlbums=[],detailAlbum=null,detailRequest=0;
 try{const data=JSON.parse(localStorage.getItem(LIBKEY)||'null');if(data&&Array.isArray(data.albums)){library={albums:data.albums.filter(a=>a&&typeof a.id==='string'),rooms:Array.isArray(data.rooms)?data.rooms:['Stua'],favorites:Array.isArray(data.favorites)?data.favorites:[]}}}catch(e){}
 if(!library.rooms.includes('Stua'))library.rooms.unshift('Stua');
-const WALL_TOP_KEY='reco_wall_top_three_v1';let wallTopThree=[null,null,null];try{const saved=JSON.parse(localStorage.getItem(WALL_TOP_KEY)||'[]');if(Array.isArray(saved))wallTopThree=Array.from({length:3},(_,i)=>typeof saved[i]==='string'&&library.albums.some(a=>a.id===saved[i])?saved[i]:null)}catch{}function saveWallTopThree(){try{localStorage.setItem(WALL_TOP_KEY,JSON.stringify(wallTopThree))}catch{}}function renderWallTopThree(){const root=$('wallTopThree');if(!root)return;root.replaceChildren();wallTopThree.forEach((id,i)=>{const album=library.albums.find(a=>a.id===id);if(!album)return;const b=document.createElement('button');b.type='button';b.className='wall-top-slot';b.setAttribute('aria-label','Spill '+album.name+' av '+album.artist);const img=document.createElement('img');img.src=album.image||'';img.alt=album.name;b.append(img);b.onclick=()=>{roomSelectAlbum(album);closeRoomLibrary();openRoomHome()};root.append(b)})}function assignWallRecord(slot,id){wallTopThree=wallTopThree.map((value,index)=>index!==slot&&value===id?null:value);wallTopThree[slot]=id;saveWallTopThree();renderWallTopThree()}
+const WALL_TOP_KEY='reco_wall_top_three_v1';let wallTopThree=[null,null,null];try{const saved=JSON.parse(localStorage.getItem(WALL_TOP_KEY)||'[]');if(Array.isArray(saved))wallTopThree=Array.from({length:3},(_,i)=>typeof saved[i]==='string'&&library.albums.some(a=>a.id===saved[i])?saved[i]:null)}catch{}function saveWallTopThree(){try{localStorage.setItem(WALL_TOP_KEY,JSON.stringify(wallTopThree))}catch{}}function renderWallTopThree(){const root=$('wallTopThree');if(!root)return;root.replaceChildren();wallTopThree.forEach((id,i)=>{const album=library.albums.find(a=>a.id===id);if(!album)return;const b=document.createElement('button');b.type='button';b.className='wall-top-slot';b.dataset.shelf=String(i+1);b.setAttribute('aria-label','Spill '+album.name+' av '+album.artist);const img=document.createElement('img');img.src=album.image||'';img.alt=album.name;b.append(img);b.onclick=()=>{roomSelectAlbum(album);closeRoomLibrary();openRoomHome()};root.append(b)})}function assignWallRecord(slot,id){wallTopThree=wallTopThree.map((value,index)=>index!==slot&&value===id?null:value);wallTopThree[slot]=id;saveWallTopThree();renderWallTopThree()}
 function saveLibrary(){wallTopThree=wallTopThree.map(id=>library.albums.some(a=>a.id===id)?id:null);saveWallTopThree();renderWallTopThree();try{localStorage.setItem(LIBKEY,JSON.stringify(library))}catch(e){personalNote('Kunne ikke lagre samlingen på denne enheten.')}}
 function personalNote(message){$('personalMessage').textContent=message}
 function cleanAlbum(a){return{id:String(a.id),uri:String(a.uri||'spotify:album:'+a.id),name:String(a.name||''),artist:(a.artists||[]).map(x=>x.name).join(', '),artistId:a.artists?.[0]?.id||'',label:a.label||'',image:a.images?.[0]?.url||'',year:String(a.release_date||'').slice(0,4),type:a.album_type||'album',added:Date.now(),rooms:['Stua']}}
@@ -969,7 +969,7 @@ function roomApplyPlayback(note){
 }
 async function roomFadeOut(){
  const p=player;if(!p?.getVolume||!p?.setVolume)return null;
- let volume;try{volume=await p.getVolume();const start=Date.now();for(let i=1;i<=6;i++){await new Promise(resolve=>setTimeout(resolve,Math.max(0,start+i*50-Date.now())));await p.setVolume(volume*(1-i/6));}return volume;}catch{if(typeof volume==='number')try{await p.setVolume(volume)}catch{}return null}
+ let volume;try{volume=await p.getVolume();const start=Date.now();for(let i=1;i<=6;i++){await new Promise(resolve=>setTimeout(resolve,Math.max(0,start+i*(1000/6)-Date.now())));await p.setVolume(volume*(1-i/6));}return volume;}catch{if(typeof volume==='number')try{await p.setVolume(volume)}catch{}return null}
 }
 async function roomRestoreVolume(volume){if(volume!==null&&player?.setVolume)try{await player.setVolume(volume)}catch{}}
 async function roomSelectAlbum(album){
@@ -982,7 +982,7 @@ async function roomSelectAlbum(album){
   if(wasPlaying){volume=await roomFadeOut();if(player)await player.pause();else await api('me/player/pause',{method:'PUT'});}
   setRoomAlbum(album);
   $('immersiveCoverToggle').classList.toggle('cover-placeholder',!album.image);
-  if(wasPlaying)await playAlbum(album);else roomApplyPlayback();
+  if(wasPlaying){roomPlaying=false;document.body.classList.add('music-paused');}roomApplyPlayback();
  }catch(e){roomApplyPlayback('Spotify-feil: '+e.message)}
  finally{await roomRestoreVolume(volume);roomPlaybackBusy=false;roomApplyPlayback();}
 }
