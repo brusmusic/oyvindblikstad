@@ -1184,6 +1184,18 @@ $('roomRecordShelf').onclick=e=>{e.stopPropagation();openRoomLibrary()};
 $('roomLibraryClose').onclick=e=>{e.stopPropagation();closeRoomLibrary()};
 $('roomLibraryBackdrop').onclick=e=>{e.stopPropagation();closeRoomLibrary()};
 $('roomShopKeys').onclick=e=>{e.stopPropagation();$('roomLibrarySpotify').click()};
+
+const roomFloorShop=document.createElement('button');
+roomFloorShop.type='button';
+roomFloorShop.id='roomFloorShop';
+roomFloorShop.setAttribute('aria-label','Gå til platebutikken');
+roomFloorShop.style.cssText='position:absolute;left:57%;top:98%;width:24%;height:8%;transform:translateY(-50%);z-index:10;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;cursor:pointer;';
+roomFloorShop.onclick=e=>{e.stopPropagation();$('roomLibrarySpotify').click()};
+document.querySelector('.immersive-scene').append(roomFloorShop);
+const roomFloorShopStyle=document.createElement('style');
+roomFloorShopStyle.textContent='#roomFloorShop:hover,#roomFloorShop:active{background:transparent!important;box-shadow:none!important}#roomFloorShop:focus-visible{outline:2px solid #eacb9b;outline-offset:-3px}';
+document.head.append(roomFloorShopStyle);
+
 $('roomEntry').onclick=()=>{closeRoomLibrary();ambientPanelOpen(false);openRoomHome()};
 
 
