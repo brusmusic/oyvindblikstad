@@ -395,7 +395,7 @@ body.room-music-playing .immersive-scene:before,body.room-music-playing .immersi
 /* The shop clerk is a replaceable layer, kept outside the shop background. */
 .shop-staff{position:relative;min-height:112px!important;align-items:flex-end!important;overflow:hidden;padding-right:112px!important}
 .shop-staff-copy{position:relative;z-index:2!important;display:block!important;flex:0 1 auto!important;width:fit-content;max-width:100%;padding:11px 12px!important;border-radius:10px;background:#1e1612c9;backdrop-filter:blur(4px)}
-.shop-staff-portrait{position:absolute!important;display:block!important;right:2px;bottom:-8px;width:118px;height:142px;padding:0!important;border-radius:0!important;background:transparent!important;background-image:url('shop-clerk.png');background-size:contain;background-repeat:no-repeat;background-position:center bottom;font-size:0!important;z-index:1}
+.shop-staff-portrait{position:absolute!important;display:block!important;right:2px;bottom:-8px;width:118px;height:142px;padding:0!important;border-radius:0!important;background:transparent!important;background-image:url('Shop_clerk2_behind_desk.png');background-size:contain;background-repeat:no-repeat;background-position:center bottom;font-size:0!important;z-index:1}
 .shop-staff-portrait.is-hidden{display:none!important}
 .shop-staff strong,.shop-staff small{position:relative;z-index:2}
 @media(max-width:480px){.shop-staff{min-height:96px!important;padding-right:88px!important}.shop-staff-portrait{width:96px;height:120px;right:-2px}.shop-staff-copy{padding:9px 10px}.shop-staff strong{font-size:13px!important}.shop-staff small{font-size:10px!important}}
@@ -411,7 +411,7 @@ body.spotify-connected .room-amp-status{filter:none}
 .room-spotify-connect-cta{white-space:nowrap;line-height:44px}
 /* Use compact web copies so the complete room and clerk render on Pages. */
 .immersive-scene:before,.immersive-scene:after{background-image:url('listening-room-clean.jpg')!important}
-.shop-staff-portrait{background-image:url('shop-clerk-small.png')!important}
+.shop-staff-portrait{background-image:url('Shop_clerk2_behind_desk.png')!important}
 /* Use the paired amplifier photographs for Spotify power state. */
 /* Covers sit on the shelf, lean into the wall, and fade with the room. */
 .wall-top-slot{display:flex;align-items:flex-end;transform-style:preserve-3d}
@@ -1216,8 +1216,8 @@ async function boot(){readProfiles();renderWallTopThree();try{auth=JSON.parse(se
    shop character can be swapped with recoShopStaff.set('name') without
    touching the room artwork or the store layout. */
 const recoShopStaffVariants={
-  maja:{portrait:'shop-clerk.png',name:'Hei!',message:'Si fra hvis du vil ha hjelp til noe!'},
-  ola:{portrait:'shop-clerk.png',name:'Ola',message:'Jeg finner gjerne en plate som passer rommet ditt.'}
+  maja:{portrait:'Shop_clerk2_behind_desk.png',name:'Hei!',message:'Si fra hvis du vil ha hjelp til noe!'},
+  ola:{portrait:'Shop_clerk2_behind_desk.png',name:'Ola',message:'Jeg finner gjerne en plate som passer rommet ditt.'}
 };
 function renderRecoShopStaff(staff='maja'){
  const card=document.querySelector('.shop-staff');
@@ -1314,8 +1314,27 @@ renderShopFront=function(albums){
  fo.append(img);g.append(fo);const hit=document.createElementNS(ns,'polygon');hit.setAttribute('points',q.map(p=>p.join(',')).join(' '));hit.setAttribute('fill','transparent');hit.setAttribute('role','button');hit.setAttribute('tabindex','0');hit.setAttribute('aria-label',a.name+' – '+a.artist);shopBindHit(hit,()=>{shopCloseOverlays();openShopSleeve(a)});g.append(hit);shopCoverLayer.append(g);
  });
 };
+const shopDailyAvatars=[
+ {file:'Shop_clerk2_behind_desk.png',x:480,y:373,w:440,h:293},
+ {file:'Shop_clerk4_behind_desk.png',x:480,y:373,w:440,h:293},
+ {file:'Shop_clerk1_front_desk.png',x:610,y:510,w:245,h:368},
+ {file:'Shop_clerk3_standing.png',x:626,y:570,w:244,h:366}
+];
+function shopApplyDailyAvatar(){
+ const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+ const cycle=[0,1,0,1,2,0,1,0,1,3];
+ const a=shopDailyAvatars[cycle[((day%cycle.length)+cycle.length)%cycle.length]];
+ const im=$('shopMajaAvatar');
+ for(const [key,val] of Object.entries({href:a.file,x:a.x,y:a.y,width:a.w,height:a.h}))im.setAttribute(key,val);
+ // Foreground characters must remain clickable above the shelf search layer.
+ const svg=im.ownerSVGElement;
+ if(a===shopDailyAvatars[2]||a===shopDailyAvatars[3])svg.append(im);
+ else svg.insertBefore(im,$('shopShelfHits'));
+ im.style.pointerEvents='visiblePainted';
+}
+shopApplyDailyAvatar();
 const oldResetShopHelp=resetShopHelp;
-resetShopHelp=function(){shopCloseOverlays();shopCoverLayer.replaceChildren();oldResetShopHelp()};
+resetShopHelp=function(){shopApplyDailyAvatar();shopCloseOverlays();shopCoverLayer.replaceChildren();oldResetShopHelp()};
 if(new URLSearchParams(location.search).has('shopdebug'))shopScene.dataset.debug='1';
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&libraryView==='shop'&&$('shopSleeve').classList.contains('hidden')){if(!$('shopSearchArea').classList.contains('hidden')||!$('spotifyTips').classList.contains('hidden'))shopCloseOverlays();else $('shopRoomExit').click()}});
 
