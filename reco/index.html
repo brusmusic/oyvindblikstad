@@ -1183,6 +1183,16 @@ async function roomToggleTurntable(){
  if(startSelectedAlbum&&!recoRoomTransition&&!roomScreenPausePending)await playAlbum(roomAlbum);
 }
 $('immersiveTurntable').onclick=e=>{e.stopPropagation();roomToggleTurntable()};
+
+/* The photographed turntable itself is a second play/pause surface. */
+const recoTurntableHotspotStyle=document.createElement('style');
+recoTurntableHotspotStyle.textContent=`
+#immersiveRoom #immersiveTurntable{display:block!important;position:absolute;left:40%!important;top:45%!important;right:auto!important;bottom:auto!important;width:33%!important;height:10%!important;z-index:9;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;min-height:0!important;border-radius:0!important;cursor:pointer}
+#immersiveRoom #immersiveTurntable:before,#immersiveRoom #immersiveTurntable:after,#immersiveRoom #turntableLabel{display:none!important;content:none!important}
+#immersiveRoom #immersiveTurntable:focus-visible{outline:2px solid #eacb9b;outline-offset:2px}
+`;
+document.head.append(recoTurntableHotspotStyle);
+
 /* In the dark listening room, a tap is a pause gesture, never navigation.
    Capture before any shelf, album, rug, or settings handler can see it. */
 function roomScreenIsLocked(){
