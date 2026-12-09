@@ -588,12 +588,10 @@ function shopAddToCollection(album){
 }
 function shopTakeHome(album){
  shopAddToCollection(album);
- libraryView='all';renderLibrary();setRoomAlbum(library.albums.find(a=>a.id===album.id)||album);
- focusStage('listening',true);openRoomHome();playAlbum(album);
 }
 function shopSaveWishlist(){localStorage.setItem(SHOP_WISH_KEY,JSON.stringify(shopWishlist));$('shopWishlistCount').textContent=shopWishlist.length}
 function shopAlbumCard(album){
- const card=document.createElement('div');card.className='shop-record';
+ const card=document.createElement('div');card.className='shop-record';card.dataset.albumId=album.id;
  const img=document.createElement('img');img.src=album.image||'';img.alt='Omslag: '+album.name;img.loading='lazy';
  const title=document.createElement('strong');title.textContent=album.name;
  const artist=document.createElement('small');artist.textContent=album.artist;
@@ -604,7 +602,7 @@ function shopAlbumCard(album){
  wish.onclick=()=>{shopWishlist=shopWishlist.some(a=>a.id===album.id)?shopWishlist.filter(a=>a.id!==album.id):[...shopWishlist,album];shopSaveWishlist();shopRenderResults()};
  const add=document.createElement('button');add.type='button';add.textContent=library.albums.some(a=>a.id===album.id)?'I samlingen':'＋ Legg til';
  add.disabled=library.albums.some(a=>a.id===album.id);add.onclick=()=>shopAddToCollection(album);
- const takeHome=document.createElement('button');takeHome.type='button';takeHome.textContent='Ta med hjem';takeHome.onclick=()=>shopTakeHome(album);
+ const takeHome=document.createElement('button');takeHome.type='button';takeHome.textContent=library.albums.some(a=>a.id===album.id)?'I samlingen':'Kjøp';takeHome.disabled=library.albums.some(a=>a.id===album.id);takeHome.onclick=()=>{shopTakeHome(album);takeHome.textContent='I samlingen';takeHome.disabled=true;document.querySelectorAll('#tipsGrid .shop-record').forEach(card=>{if(card.dataset.albumId===album.id){const b=card.querySelector('.shop-record-actions button:last-child');if(b){b.textContent='I samlingen';b.disabled=true}}})};
  actions.append(listen,takeHome);card.append(img,title,artist,actions);return card;
 }
 function shopRenderResults(){
