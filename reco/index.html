@@ -484,7 +484,7 @@ body[data-focus="shop"] #shopPanel .shop-wishlist-bar{display:none}
 </style></head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
 <button type="button" class="reco-info-toggle" id="recoInfoToggle" aria-label="Vis informasjon om ReCo" aria-expanded="false" aria-controls="recoInfoPanel">i</button><aside class="reco-info-panel" id="recoInfoPanel" aria-label="Slik fungerer ReCo"><div class="reco-info-head"><h2>Slik fungerer ReCo</h2><button type="button" class="reco-info-close" id="recoInfoClose" aria-label="Lukk informasjon">Lukk</button></div><section class="reco-info-item"><h3>Koble til Spotify</h3><p>Åpne Innstillinger og velg «Koble til Spotify». Du kan også trykke på forsterkeren i lytterommet. Spotify Premium kreves for avspilling.</p></section><section class="reco-info-item"><h3>Åpne platesamlingen</h3><p>I lytterommet trykker du på «Platesamlingen» for å bla gjennom albumene dine og velge en plate.</p></section><section class="reco-info-item"><h3>Gå til platebutikken</h3><p>Velg «Platebutikken» i menyen, eller trykk på nøkkelknippet i lytterommet. Søk etter album med Spotify-kontoen din.</p></section><section class="reco-info-item"><h3>Start en plate</h3><p>Velg et album og trykk «Ta med hjem» eller spillknappen ved coveret. ReCo venter på bekreftelse fra Spotify før lytterommet dimmes.</p></section></aside><button type="button" class="room-entry" id="roomEntry">⌂ Gå til lytterommet</button><div class="shell"><header><div><div class="brand">Re<span>Co</span></div><div class="small">Record Collection</div></div></header>
-<div id="shopSleeve" class="hidden" role="dialog" aria-label="Platevisning"><button id="shopSleeveClose" type="button">Lukk ×</button><div id="shopSleevePages"></div><div class="row" style="justify-content:center"><button id="shopSleevePrev">‹</button><span>Cover · Album · Artist</span><button id="shopSleeveNext">›</button></div><div class="row"><button id="shopSleeveListen">Lytt</button><button id="shopSleeveBuy">Kjøp</button></div></div><main>
+<div id="shopSleeve" class="hidden" role="dialog" aria-label="Platevisning"><button id="shopSleeveClose" type="button">Lukk ×</button><div id="shopSleevePages"></div><div class="row" style="justify-content:center"><button id="shopSleevePrev">‹</button><span>Cover · Album · Artist · Relasjoner</span><button id="shopSleeveNext">›</button></div><div class="row"><button id="shopSleeveListen">Lytt</button><button id="shopSleeveBuy">Kjøp</button></div></div><main>
 <section id="personal" aria-label="Min musikksamling">
 <div class="personal-hero"><h1>Mine plater</h1></div>
 <nav class="personal-tabs" aria-label="Musikksamling"><button type="button" class="active" data-view="all">Mine plater</button><button type="button" data-view="favorites">♥ Favorittplater</button><button type="button" data-view="rooms">Mine rom</button><button type="button" data-view="shop">Platebutikken</button><button type="button" class="settings-tab" id="settingsOpen" aria-label="Åpne innstillinger">⚙ Innstillinger</button></nav>
@@ -761,7 +761,7 @@ else{action(library.favorites.includes(album.id)?'♥ Fjern favoritt':'♡ Favor
 action('Legg tilbake',()=>panel.classList.add('hidden'),true);
 info.append(heading,by,actions);
 if(saved){const caption=document.createElement('p');caption.className='small';caption.textContent='Hvor vil du ha denne platen? Du kan velge flere rom.';info.append(caption);library.rooms.forEach(room=>{const chip=document.createElement('label');chip.className='room-chip';const cb=document.createElement('input');cb.type='checkbox';cb.checked=(saved.rooms||[]).includes(room);cb.onchange=()=>{saved.rooms=cb.checked?[...new Set([...(saved.rooms||[]),room])]:(saved.rooms||[]).filter(x=>x!==room);saveLibrary();renderLibrary()};chip.append(cb,document.createTextNode(room));info.append(chip)})}
-wrap.append(cover,info);panel.append(wrap);const tracksPanel=document.createElement('div');tracksPanel.className='album-tracklist';panel.append(tracksPanel);loadAlbumTracks(album,tracksPanel,++detailRequest);focusStage('details',true)}
+wrap.append(cover,info);panel.append(wrap);const tracksPanel=document.createElement('div');tracksPanel.className='album-tracklist';panel.append(tracksPanel);const relations=document.createElement('section');panel.append(relations);recoRelationsPage(relations,album);loadAlbumTracks(album,tracksPanel,++detailRequest);focusStage('details',true)}
 
 async function loadAlbumTracks(album,container,requestId){
  const heading=document.createElement('h3');heading.textContent='Spor på albumet';const msg=document.createElement('p');msg.className='small';msg.textContent='Henter sporlisten …';container.append(heading,msg);
@@ -1438,8 +1438,158 @@ async function loadRandomShopAlbums(){
  if(!pool.length)shopCoverStatus(lastError?'Kunne ikke hente plater fra Spotify: '+lastError.message:'Fant ingen album. Prøv Maja eller søk i hyllene.');
 }
 for(const id of ['shopCrateLeft','shopCrateRight'])$(id).onclick=()=>{$('shopSearchArea').classList.remove('hidden');$('albumQuery').focus()};
+
+/* Relasjonell musikkutforskning — documented MusicBrainz credits, never inferred. */
+const recoMBRoot='https://musicbrainz.org/ws/2/';
+const recoMBCache=new Map();
+let recoMBQueue=Promise.resolve(),recoMBLast=0;
+function recoMB(path,params={}){
+ const url=recoMBRoot+path+'?'+new URLSearchParams({...params,fmt:'json'});
+ if(recoMBCache.has(url))return recoMBCache.get(url);
+ let saved;try{saved=JSON.parse(localStorage.getItem('reco_mb:'+url)||'null')}catch(e){}
+ if(saved&&Date.now()-saved.at<7*86400000)return Promise.resolve(saved.data);
+ const task=recoMBQueue.catch(()=>{}).then(async()=>{
+  await new Promise(resolve=>setTimeout(resolve,Math.max(0,1150-(Date.now()-recoMBLast))));
+  recoMBLast=Date.now();
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+  try{
+   const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});
+   if(!res.ok)throw Error('MusicBrainz: '+res.status);
+   const data=await res.json();
+   try{localStorage.setItem('reco_mb:'+url,JSON.stringify({at:Date.now(),data}))}catch(e){}
+   return data;
+  }finally{clearTimeout(timer)}
+ });
+ recoMBQueue=task.catch(()=>{});recoMBCache.set(url,task);
+ task.catch(()=>recoMBCache.delete(url));return task;
+}
+const recoMBNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const recoMBQuote=s=>'"'+String(s||'').replace(/["\\]/g,' ')+'"';
+function recoMBArtistMatch(release,a){
+ const target=recoMBNorm(a.artist);
+ const credits=release['artist-credit']||[];
+ return credits.some(c=>recoMBNorm(c.name||c.artist?.name)===target)||recoMBNorm(credits.map(c=>(c.name||c.artist?.name||'')+(c.joinphrase||'')).join(''))===target;
+}
+async function recoMBAlbum(a){
+ let barcode='',trackCount=0;
+ try{if(auth){const d=await api('albums/'+encodeURIComponent(a.id));barcode=d.external_ids?.upc||d.external_ids?.ean||'';trackCount=d.total_tracks||0}}catch(e){}
+ let candidates=[];
+ if(barcode&&/^\d+$/.test(barcode)){
+  const d=await recoMB('release',{query:'barcode:'+barcode,limit:'15'});candidates=d.releases||[];
+ }
+ const titleMatch=r=>recoMBNorm(r.title)===recoMBNorm(a.name)&&recoMBArtistMatch(r,a);
+ if(!candidates.some(titleMatch)){
+  const d=await recoMB('release',{query:'release:'+recoMBQuote(a.name)+' AND artist:'+recoMBQuote(a.artist),limit:'25'});candidates=d.releases||[];
+ }
+ const matched=candidates.filter(titleMatch).sort((x,y)=>{
+  const score=r=>(r.barcode&&barcode&&r.barcode===barcode?100:0)+(trackCount&&r['track-count']===trackCount?20:0)+(a.year&&String(r.date||'').startsWith(a.year)?10:0)+(r.status==='Official'?5:0);
+  return score(y)-score(x);
+ });
+ if(!matched.length)return null;
+ return recoMB('release/'+matched[0].id,{inc:'recordings+artist-credits+artist-rels+recording-level-rels+work-rels+work-level-rels'});
+}
+function recoMBCredits(release){
+ const people=new Map();
+ function collect(rels,track){
+  for(const rel of rels||[]){
+   if(!rel.artist?.id)continue;
+   const person=people.get(rel.artist.id)||{id:rel.artist.id,name:rel.artist.name,roles:new Map()};
+   const role=[rel.type,...(rel.attributes||[])].filter(Boolean).join(' · ');
+   if(!role)continue;
+   const tracks=person.roles.get(role)||new Set();if(track)tracks.add(track);person.roles.set(role,tracks);people.set(person.id,person);
+  }
+ }
+ collect(release.relations,'');
+ for(const medium of release.media||[])for(const t of medium.tracks||[]){
+  const rec=t.recording||{},name=t.title||rec.title||'';
+  collect(rec.relations,name);
+  for(const rel of rec.relations||[])if(rel.work)collect(rel.work.relations,name);
+ }
+ return [...people.values()].sort((a,b)=>a.name.localeCompare(b.name,'nb'));
+}
+function recoMBElement(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function recoMBLink(type,id,label){const a=recoMBElement('a',label);a.href='https://musicbrainz.org/'+type+'/'+encodeURIComponent(id);a.target='_blank';a.rel='noopener noreferrer';return a}
+async function recoMBExplore(person,box,original){
+ box.replaceChildren(recoMBElement('p','Henter dokumenterte musikalske forbindelser …'));
+ try{
+  const data=await recoMB('artist/'+person.id,{inc:'recording-rels+release-rels+release-group-rels+work-rels'});
+  const rels=data.relations||[],releases=new Map();
+  for(const rel of rels){
+   const item=rel.release||rel['release-group'];
+   if(item?.id&&item.title&&recoMBNorm(item.title)!==recoMBNorm(original.name))releases.set(item.id,{id:item.id,title:item.title,type:rel.release?'release':'release-group',role:rel.type});
+  }
+  // Recording credits are not the same as releases under the musician's own name.
+  const recordings=rels.filter(r=>r.recording?.id).slice(0,6);
+  for(const rel of recordings){
+   if(!box.isConnected)return;
+   try{const d=await recoMB('recording/'+rel.recording.id,{inc:'releases+artist-credits'});for(const x of d.releases||[])if(x.id&&x.title&&recoMBNorm(x.title)!==recoMBNorm(original.name))releases.set(x.id,{id:x.id,title:x.title,type:'release',role:[rel.type,d.title].filter(Boolean).join(' · ')})}catch(e){}
+  }
+  if(!box.isConnected)return;
+  box.replaceChildren(recoMBElement('h4','Andre dokumenterte forbindelser'));
+  for(const item of [...releases.values()].slice(0,16)){
+   const row=recoMBElement('div','','reco-mb-related');
+   row.append(recoMBLink(item.type,item.id,item.title),recoMBElement('small',item.role||''));
+   const b=recoMBElement('button','Finn platen i Spotify');
+   b.type='button';b.onclick=async()=>{
+    b.disabled=true;b.textContent='Søker …';
+    try{
+     const result=await api('search?'+new URLSearchParams({q:'album:'+recoMBQuote(item.title),type:'album',limit:'10'}));
+     const albums=(result.albums?.items||[]).filter(x=>recoMBNorm(x.name)===recoMBNorm(item.title)).map(cleanAlbum);
+     const list=recoMBElement('div','','reco-mb-related');
+     if(!albums.length)list.append(recoMBElement('small','Ingen nøyaktig tittel funnet i Spotify.'));
+     for(const album of albums.slice(0,5)){
+      const choice=recoMBElement('button',album.name+' · '+album.artist+(album.year?' · '+album.year:''));
+      choice.type='button';choice.onclick=()=>{if(libraryView==='shop')openShopSleeve(album);else showAlbum(album,'room')};list.append(choice);
+     }
+     row.append(list);b.remove();
+    }catch(e){b.disabled=false;b.textContent='Prøv igjen';row.append(recoMBElement('small','Spotify kunne ikke hente album.'))}
+   };row.append(b);box.append(row);
+  }
+  if(!releases.size)box.append(recoMBElement('p','Ingen flere albumforbindelser funnet i dette oppslaget.'));
+  box.append(recoMBLink('artist',person.id,'Se alle relasjoner hos MusicBrainz'));
+ }catch(e){box.replaceChildren(recoMBElement('p','Kunne ikke hente flere forbindelser.'));box.append(recoMBLink('artist',person.id,'Utforsk hos MusicBrainz'))}
+}
+function recoRelationsPage(page,a){
+ page.classList.add('reco-relations');
+ const head=recoMBElement('h2','Relasjoner'),intro=recoMBElement('p','Menneskene bak musikken. Utforsk medvirkende, instrumenter og produksjon.');
+ const button=recoMBElement('button','Hent medvirkende'),body=recoMBElement('div','','reco-mb-body');
+ button.type='button';page.append(head,intro,button,body);
+ let started=false;
+ async function load(){
+  if(started)return;started=true;button.disabled=true;button.textContent='Henter …';body.replaceChildren();
+  try{
+   const release=await recoMBAlbum(a);
+   if(!page.isConnected)return;
+   if(!release){body.append(recoMBElement('p','Fant ingen sikker match for dette albumet i MusicBrainz.'));button.hidden=true;return}
+   const credits=recoMBCredits(release);
+   body.append(recoMBElement('p','Kilde: MusicBrainz · '+release.title+(release.date?' · '+release.date:'')+' .'),recoMBLink('release',release.id,'Se dokumentert utgivelse'));
+   if(!credits.length)body.append(recoMBElement('p','Denne utgivelsen har ingen registrerte medvirkende i oppslaget.'));
+   for(const person of credits){
+    const detail=recoMBElement('details','','reco-mb-person'),summary=recoMBElement('summary',person.name),roles=recoMBElement('div');
+    for(const [role,tracks] of person.roles){roles.append(recoMBElement('p',role));if(tracks.size)roles.append(recoMBElement('small',[...tracks].join(' · ')))}
+    const explore=recoMBElement('button','Utforsk forbindelser'),results=recoMBElement('div');explore.type='button';explore.onclick=()=>{explore.disabled=true;recoMBExplore(person,results,a).finally(()=>{explore.disabled=false})};
+    detail.append(summary,roles,explore,results);body.append(detail);
+   }
+   button.hidden=true;
+  }catch(e){started=false;button.disabled=false;button.textContent='Prøv igjen';body.replaceChildren(recoMBElement('p','MusicBrainz kunne ikke hente informasjon akkurat nå. '+e.message))}
+ }
+ button.onclick=load;
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting&&x.intersectionRatio>.55)){observer.disconnect();load()}},{threshold:[.6]});observer.observe(page)}
+}
+const recoMBStyle=document.createElement('style');recoMBStyle.textContent=`
+#shopSleevePages>.reco-relations{justify-content:flex-start;padding:16px;overflow-y:auto;box-sizing:border-box;line-height:1.5}
+.reco-relations{margin:0;color:inherit;line-height:1.5}
+.reco-relations h2{font-size:23px;margin:0 0 8px}
+.reco-relations p{margin:6px 0}
+.reco-relations a{color:#eac393;text-decoration:underline}
+.reco-mb-person{border-bottom:1px solid #8b725866;padding:10px 0}
+.reco-mb-person summary{cursor:pointer;font-weight:600}
+.reco-mb-person small,.reco-mb-related small{display:block;opacity:.8}
+.reco-mb-person button,.reco-mb-related button{margin:7px 0;font-size:12px}
+.reco-mb-related{padding:8px 0;border-bottom:1px solid #8b725844}
+`;document.head.append(recoMBStyle);
 let sleeveGeneration=0;
-async function openShopSleeve(a){const gen=++sleeveGeneration,p=$('shopSleevePages');p.replaceChildren();const pages=Array.from({length:3},()=>document.createElement('section'));p.append(...pages);const im=document.createElement('img');im.src=a.image;im.alt=a.name;pages[0].append(im);pages[1].textContent=a.name+' · '+a.artist+' · '+a.year;pages[2].textContent=a.artist;$('shopSleeve').classList.remove('hidden');p.scrollLeft=0;$('shopSleeveListen').dataset.albumId=a.id;$('shopSleeveListen').onclick=()=>shopListen(a);shopRefreshLamp();const buy=$('shopSleeveBuy');majaBindSleeveWish(a);const refresh=()=>{buy.disabled=library.albums.some(x=>x.id===a.id);buy.textContent=buy.disabled?'I samlingen':'Kjøp'};refresh();buy.onclick=()=>{shopTakeHome(a);refresh();majaRefreshSleeveWish(a)};try{const d=await api('albums/'+encodeURIComponent(a.id));if(gen!==sleeveGeneration)return;for(const t of d.tracks?.items||[]){const line=document.createElement('p');line.textContent=t.track_number+'. '+t.name;pages[1].append(line)}if(a.artistId){const artist=await api('artists/'+encodeURIComponent(a.artistId));if(gen!==sleeveGeneration)return;if(artist.images?.[0]){const pic=document.createElement('img');pic.src=artist.images[0].url;pages[2].prepend(pic)}const info=document.createElement('p');info.textContent=(artist.genres||[]).join(' · ');pages[2].append(info)}}catch(e){if(gen===sleeveGeneration){const note=document.createElement('p');note.textContent='Mer informasjon er ikke tilgjengelig akkurat nå.';pages[1].append(note)}}}
+async function openShopSleeve(a){const gen=++sleeveGeneration,p=$('shopSleevePages');p.replaceChildren();const pages=Array.from({length:4},()=>document.createElement('section'));p.append(...pages);recoRelationsPage(pages[3],a);const im=document.createElement('img');im.src=a.image;im.alt=a.name;pages[0].append(im);pages[1].textContent=a.name+' · '+a.artist+' · '+a.year;pages[2].textContent=a.artist;$('shopSleeve').classList.remove('hidden');p.scrollLeft=0;$('shopSleeveListen').dataset.albumId=a.id;$('shopSleeveListen').onclick=()=>shopListen(a);shopRefreshLamp();const buy=$('shopSleeveBuy');majaBindSleeveWish(a);const refresh=()=>{buy.disabled=library.albums.some(x=>x.id===a.id);buy.textContent=buy.disabled?'I samlingen':'Kjøp'};refresh();buy.onclick=()=>{shopTakeHome(a);refresh();majaRefreshSleeveWish(a)};try{const d=await api('albums/'+encodeURIComponent(a.id));if(gen!==sleeveGeneration)return;for(const t of d.tracks?.items||[]){const line=document.createElement('p');line.textContent=t.track_number+'. '+t.name;pages[1].append(line)}if(a.artistId){const artist=await api('artists/'+encodeURIComponent(a.artistId));if(gen!==sleeveGeneration)return;if(artist.images?.[0]){const pic=document.createElement('img');pic.src=artist.images[0].url;pages[2].prepend(pic)}const info=document.createElement('p');info.textContent=(artist.genres||[]).join(' · ');pages[2].append(info)}}catch(e){if(gen===sleeveGeneration){const note=document.createElement('p');note.textContent='Mer informasjon er ikke tilgjengelig akkurat nå.';pages[1].append(note)}}}
 $('shopSleeveClose').onclick=()=>{++sleeveGeneration;$('shopSleeve').classList.add('hidden')};
 $('shopSleevePrev').onclick=()=>$('shopSleevePages').scrollBy({left:-$('shopSleevePages').clientWidth,behavior:'smooth'});
 $('shopSleeveNext').onclick=()=>$('shopSleevePages').scrollBy({left:$('shopSleevePages').clientWidth,behavior:'smooth'});
