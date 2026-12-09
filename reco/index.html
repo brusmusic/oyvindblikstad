@@ -955,6 +955,7 @@ function openRoomHome(){
 /* Turntable handler is defined by roomToggleTurntable below. */
 
 let roomPlaybackBusy=false;
+let roomSelectingAlbum=false, roomQueuedPlay=false;
 function roomApplyPlayback(note){
  const active=!!roomPlaying;
  $('immersiveTurntable').classList.toggle('is-playing',active);
@@ -976,15 +977,16 @@ async function roomSelectAlbum(album){
  if(roomPlaybackBusy)return;
  const wasPlaying=roomPlaying;
  if(wasPlaying&&playingAlbumId===album.id)return;
- roomPlaybackBusy=true;
+ roomPlaybackBusy=true;roomSelectingAlbum=true;roomQueuedPlay=false;
+ let selectionSucceeded=false;
  let volume=null;
  try{
   if(wasPlaying){volume=await roomFadeOut();if(player)await player.pause();else await api('me/player/pause',{method:'PUT'});}
   setRoomAlbum(album);
   $('immersiveCoverToggle').classList.toggle('cover-placeholder',!album.image);
-  if(wasPlaying){roomPlaying=false;document.body.classList.add('music-paused');}roomApplyPlayback();
+  if(wasPlaying){roomPlaying=false;document.body.classList.add('music-paused');}selectionSucceeded=true;roomApplyPlayback();
  }catch(e){roomApplyPlayback('Spotify-feil: '+e.message)}
- finally{await roomRestoreVolume(volume);roomPlaybackBusy=false;roomApplyPlayback();}
+ finally{await roomRestoreVolume(volume);const startQueued=selectionSucceeded&&roomQueuedPlay;roomQueuedPlay=false;roomSelectingAlbum=false;roomPlaybackBusy=false;roomApplyPlayback();if(startQueued)await playAlbum(album);}
 }
 async function readRoomSpotifyState(){
  try{
@@ -1025,7 +1027,7 @@ async function waitForRoomSpotifyState(albumId,paused,timeout=3500){
  return null;
 }
 async function roomToggleTurntable(){
- if(roomPlaybackBusy)return;
+ if(roomPlaybackBusy){if(roomSelectingAlbum)roomQueuedPlay=true;return;}
  if(!roomAlbum){openRoomLibrary();return}
  const pauseIntent=roomPlaying&&playingAlbumId===roomAlbum.id;
  if(pauseIntent){roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback();if(albumSwitchPending){clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null}}
