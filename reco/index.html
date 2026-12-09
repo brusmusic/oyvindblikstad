@@ -591,15 +591,24 @@ const SHOP_WISH_KEY='muli_shop_wishlist';
 let shopWishlist=[];
 try{const stored=JSON.parse(localStorage.getItem(SHOP_WISH_KEY)||'[]');if(Array.isArray(stored))shopWishlist=stored}catch(e){}
 let shopWishlistOnly=false,shopPreviewAlbum=null,shopPreviewActive=false;
+const RECO_COLLECTION_LIMIT=99;
+function canAddRecoAlbum(album){
+ if(library.albums.some(a=>a.id===album.id))return false;
+ if(library.albums.length<RECO_COLLECTION_LIMIT)return true;
+ alert('Platesamlingen din er full (99 plater). Rydd bort en plate hjemme før du tar med en ny.');
+ return false;
+}
 function shopAddToCollection(album){
  if(!library.albums.some(a=>a.id===album.id)){
+  if(!canAddRecoAlbum(album))return false;
   library.albums.push({...album,rooms:['Stua'],added:Date.now()});saveLibrary();renderLibrary();
  }
  $('shopPreviewStatus').textContent='«'+album.name+'» er lagt i platesamlingen din.';
  shopRenderResults();
+ return true;
 }
 function shopTakeHome(album){
- shopAddToCollection(album);
+ return shopAddToCollection(album);
 }
 function shopSaveWishlist(){localStorage.setItem(SHOP_WISH_KEY,JSON.stringify(shopWishlist));$('shopWishlistCount').textContent=shopWishlist.length}
 function shopAlbumCard(album){
@@ -614,7 +623,7 @@ function shopAlbumCard(album){
  wish.onclick=()=>{shopWishlist=shopWishlist.some(a=>a.id===album.id)?shopWishlist.filter(a=>a.id!==album.id):[...shopWishlist,album];shopSaveWishlist();shopRenderResults()};
  const add=document.createElement('button');add.type='button';add.textContent=library.albums.some(a=>a.id===album.id)?'I samlingen':'＋ Legg til';
  add.disabled=library.albums.some(a=>a.id===album.id);add.onclick=()=>shopAddToCollection(album);
- const takeHome=document.createElement('button');takeHome.type='button';takeHome.textContent=library.albums.some(a=>a.id===album.id)?'I samlingen':'Kjøp';takeHome.disabled=library.albums.some(a=>a.id===album.id);takeHome.onclick=()=>{shopTakeHome(album);takeHome.textContent='I samlingen';takeHome.disabled=true;document.querySelectorAll('#tipsGrid .shop-record').forEach(card=>{if(card.dataset.albumId===album.id){const b=card.querySelector('.shop-record-actions button:last-child');if(b){b.textContent='I samlingen';b.disabled=true}}})};
+ const takeHome=document.createElement('button');takeHome.type='button';takeHome.textContent=library.albums.some(a=>a.id===album.id)?'I samlingen':'Kjøp';takeHome.disabled=library.albums.some(a=>a.id===album.id);takeHome.onclick=()=>{if(!shopTakeHome(album))return;takeHome.textContent='I samlingen';takeHome.disabled=true;document.querySelectorAll('#tipsGrid .shop-record').forEach(card=>{if(card.dataset.albumId===album.id){const b=card.querySelector('.shop-record-actions button:last-child');if(b){b.textContent='I samlingen';b.disabled=true}}})};
  actions.append(listen,takeHome);img.onclick=()=>openShopSleeve(album);img.tabIndex=0;img.onkeydown=e=>{if(e.key==='Enter')openShopSleeve(album)};card.append(img,title,artist,actions);return card;
 }
 function shopRenderResults(){
@@ -723,7 +732,7 @@ async function loadMoreDiscography(){
    const play=document.createElement('button');play.textContent='▶';play.setAttribute('aria-label','Spill '+entry.name);
    play.onclick=()=>{setRoomAlbum(entry);playAlbum(entry);document.body.classList.add('sleeve-idle');$('immersiveRoom').setAttribute('aria-hidden','false')};
    const add=document.createElement('button');add.textContent=library.albums.some(x=>x.id===entry.id)?'✓':'＋';add.disabled=library.albums.some(x=>x.id===entry.id);add.setAttribute('aria-label','Legg '+entry.name+' i samlingen');
-   add.onclick=()=>{if(library.albums.some(x=>x.id===entry.id))return;library.albums.push(entry);saveLibrary();renderLibrary();add.textContent='✓';add.disabled=true};
+   add.onclick=()=>{if(!canAddRecoAlbum(entry))return;library.albums.push(entry);saveLibrary();renderLibrary();add.textContent='✓';add.disabled=true};
    actions.append(play,add);card.append(open,actions);
    const firstSingle=[...grid.children].find(x=>x.dataset.kind==='single');
    if(card.dataset.kind==='album'&&firstSingle)grid.insertBefore(card,firstSingle);
@@ -736,11 +745,11 @@ async function loadMoreDiscography(){
  finally{if(state===discographyState){state.loading=false;more.disabled=false;more.textContent='Hent flere (10 neste)'}}
 }
 
-function renderLibrary(){applyCollectionPrefs();$('listeningRoom').classList.toggle('hidden',libraryView==='shop');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===libraryView));$('collectionPanel').classList.toggle('hidden',libraryView==='shop');$('shopPanel').classList.toggle('hidden',libraryView!=='shop');$('roomControls').classList.toggle('hidden',libraryView!=='rooms');const headings={all:'Mine plater',favorites:'Mine favorittplater',rooms:'Mine rom'};$('collectionHeading').textContent=libraryView==='rooms'?activeRoom:headings[libraryView]||'Mine plater';$('roomList').replaceChildren();library.rooms.forEach(room=>{const b=document.createElement('button');b.className=room===activeRoom?'':'secondary';b.textContent=room;b.onclick=()=>{activeRoom=room;renderLibrary()};$('roomList').append(b)});let items=library.albums;if(libraryView==='favorites')items=items.filter(a=>library.favorites.includes(a.id));if(libraryView==='rooms')items=items.filter(a=>(a.rooms||[]).includes(activeRoom));$('collectionCount').textContent=items.length+' plater';$('albumGrid').replaceChildren(...sortedAlbums(items).map(a=>albumCard(a,'collection')));$('collectionEmpty').textContent=items.length?'':libraryView==='all'?'Samlingen din er tom. Gå til Platebutikken og finn din første plate.':libraryView==='favorites'?'Åpne en plate og trykk ♥ Favoritt for å legge den her.':'Ingen plater i dette rommet ennå.'}
+function renderLibrary(){applyCollectionPrefs();$('listeningRoom').classList.toggle('hidden',libraryView==='shop');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===libraryView));$('collectionPanel').classList.toggle('hidden',libraryView==='shop');$('shopPanel').classList.toggle('hidden',libraryView!=='shop');$('roomControls').classList.toggle('hidden',libraryView!=='rooms');const headings={all:'Mine plater',favorites:'Mine favorittplater',rooms:'Mine rom'};$('collectionHeading').textContent=libraryView==='rooms'?activeRoom:headings[libraryView]||'Mine plater';$('roomList').replaceChildren();library.rooms.forEach(room=>{const b=document.createElement('button');b.className=room===activeRoom?'':'secondary';b.textContent=room;b.onclick=()=>{activeRoom=room;renderLibrary()};$('roomList').append(b)});let items=library.albums;if(libraryView==='favorites')items=items.filter(a=>library.favorites.includes(a.id));if(libraryView==='rooms')items=items.filter(a=>(a.rooms||[]).includes(activeRoom));$('collectionCount').textContent=libraryView==='all'?library.albums.length+' / 99 plater':items.length+' plater';$('albumGrid').replaceChildren(...sortedAlbums(items).map(a=>albumCard(a,'collection')));$('collectionEmpty').textContent=items.length?'':libraryView==='all'?'Samlingen din er tom. Gå til Platebutikken og finn din første plate.':libraryView==='favorites'?'Åpne en plate og trykk ♥ Favoritt for å legge den her.':'Ingen plater i dette rommet ennå.'}
 function showAlbum(album,where){$('discographyPanel').classList.add('hidden');setRoomAlbum(album);detailAlbum=album;if(where!=='room'){detailRequest++;$('albumDetail').classList.add('hidden');$('artistBio').classList.add('hidden');if(libraryView==='shop'){$('listeningRoom').classList.remove('hidden')}requestAnimationFrame(()=>{focusStage('listening',true);setTimeout(()=>resetSleeveTimer(),900)});return;}const saved=library.albums.find(a=>a.id===album.id);const panel=$('albumDetail');panel.classList.remove('hidden');panel.replaceChildren();const wrap=document.createElement('div');wrap.className='album-detail';const cover=document.createElement('img');cover.src=album.image;cover.alt='Omslag: '+album.name;const info=document.createElement('div');info.className='album-detail-info';const heading=document.createElement('h2');heading.textContent=album.name;const by=document.createElement('p');by.textContent=album.artist+(album.year?' · '+album.year:'');const actions=document.createElement('div');actions.className='album-actions';
 function action(label,fn,secondary=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary';b.onclick=fn;actions.append(b);return b}
 action('▶ Spill hele albumet',()=>playAlbum(album));
-if(!saved)action('＋ Legg i samlingen',()=>{library.albums.push({...album,rooms:['Stua'],added:Date.now()});saveLibrary();renderLibrary();showAlbum(album,where);personalNote('«'+album.name+'» er lagt i samlingen.')});
+if(!saved)action('＋ Legg i samlingen',()=>{if(!canAddRecoAlbum(album))return;library.albums.push({...album,rooms:['Stua'],added:Date.now()});saveLibrary();renderLibrary();showAlbum(album,where);personalNote('«'+album.name+'» er lagt i samlingen.')});
 else{action(library.favorites.includes(album.id)?'♥ Fjern favoritt':'♡ Favoritt',()=>{library.favorites=library.favorites.includes(album.id)?library.favorites.filter(id=>id!==album.id):[...library.favorites,album.id];saveLibrary();renderLibrary();showAlbum(album,where)});action('Fjern fra samlingen',()=>{if(!confirm('Vil du fjerne «'+album.name+'» fra samlingen?'))return;library.albums=library.albums.filter(a=>a.id!==album.id);library.favorites=library.favorites.filter(id=>id!==album.id);saveLibrary();renderLibrary();panel.classList.add('hidden')},true)}
 action('Legg tilbake',()=>panel.classList.add('hidden'),true);
 info.append(heading,by,actions);
@@ -821,7 +830,7 @@ function renderDeck(){
  
 }
 function updateRoomSaveButton(){const b=$('saveRoomAlbum');if(!b)return;const saved=!!roomAlbum&&library.albums.some(a=>a.id===roomAlbum.id);b.classList.toggle('hidden',!roomAlbum||saved);b.disabled=!roomAlbum||saved}
-$('saveRoomAlbum').onclick=()=>{if(!roomAlbum||library.albums.some(a=>a.id===roomAlbum.id))return;const a={...roomAlbum,rooms:['Stua'],added:Date.now()};library.albums.push(a);saveLibrary();renderLibrary();updateRoomSaveButton();personalNote('«'+a.name+'» er lagt i platesamlingen.')};
+$('saveRoomAlbum').onclick=()=>{if(!roomAlbum||!canAddRecoAlbum(roomAlbum))return;const a={...roomAlbum,rooms:['Stua'],added:Date.now()};library.albums.push(a);saveLibrary();renderLibrary();updateRoomSaveButton();personalNote('«'+a.name+'» er lagt i platesamlingen.')};
 function setRoomAlbum(album){
  if(!album)return;roomAlbum=album;if(album.image){$('immersiveCover').src=album.image;$('immersiveCover').classList.remove('hidden')}else{$('immersiveCover').removeAttribute('src');$('immersiveCover').classList.add('hidden')};renderDeck();updateRoomSaveButton();$('roomPlay').disabled=false;$('roomPlay').textContent=playingAlbumId===album.id&&roomPlaying?'Ⅱ':'▶';$('roomToggle').disabled=false;$('roomToggle').textContent=roomPlaying?'Ⅱ':'▶';
  $('roomAlbumTitle').textContent=album.name+' · '+album.artist;
@@ -1163,7 +1172,35 @@ $('immersiveTurntable').onclick=e=>{e.stopPropagation();roomToggleTurntable()};
 $('roomLibrarySpotify').onclick=()=>{closeRoomLibrary();document.body.classList.remove('sleeve-idle');$('immersiveRoom').setAttribute('aria-hidden','true');libraryView='shop';renderLibrary();$('listeningRoom').classList.add('hidden');$('albumDetail').classList.add('hidden');$('artistBio').classList.add('hidden');$('discographyPanel').classList.add('hidden');focusStage('shop');$('shopPanel').scrollIntoView({block:'start',behavior:'instant'});resetShopHelp()};
 
 function closeRoomLibrary(){$('roomLibraryTitle').textContent='Platesamlingen';$('roomLibraryOverlay').classList.remove('is-open');$('roomLibraryBackdrop').classList.remove('is-open')}
+const roomGridPrefsKey='reco_room_collection_rows';
+let roomGridRows=1;
+try{roomGridRows=Math.max(1,Math.min(3,parseInt(localStorage.getItem(roomGridPrefsKey),10)||1))}catch(e){}
+const roomGridSettings=document.createElement('button');
+roomGridSettings.type='button';roomGridSettings.textContent='⚙';roomGridSettings.setAttribute('aria-label','Visningsinnstillinger for platesamlingen');roomGridSettings.setAttribute('aria-expanded','false');
+const roomGridMenu=document.createElement('div');roomGridMenu.className='reco-grid-menu hidden';roomGridMenu.setAttribute('aria-label','Antall plater i høyden');
+for(const n of [1,2,3]){
+ const b=document.createElement('button');b.type='button';b.textContent=n+' i høyden';b.dataset.rows=n;
+ b.onclick=()=>{roomGridRows=n;try{localStorage.setItem(roomGridPrefsKey,String(n))}catch(e){}roomGridMenu.classList.add('hidden');roomGridSettings.setAttribute('aria-expanded','false');applyRoomGridRows()};roomGridMenu.append(b);
+}
+document.querySelector('.room-library-actions').prepend(roomGridSettings);
+$('roomLibraryOverlay').append(roomGridMenu);
+roomGridSettings.onclick=()=>{const hidden=roomGridMenu.classList.toggle('hidden');roomGridSettings.setAttribute('aria-expanded',String(!hidden))};
+function applyRoomGridRows(){const overlay=$('roomLibraryOverlay');overlay.dataset.rows=roomGridRows;roomGridMenu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rows===roomGridRows)))}
+const roomGridStyle=document.createElement('style');roomGridStyle.textContent=`
+.reco-grid-menu{position:absolute;right:12px;top:34px;z-index:5;display:flex;flex-direction:column;gap:5px;background:#28211c;border:1px solid #8b7258;padding:8px;border-radius:8px}
+.reco-grid-menu.hidden{display:none!important}
+.reco-grid-menu button{font-size:12px;padding:7px;background:#49392b;color:#f6eee1}
+.reco-grid-menu button[aria-pressed=true]{outline:1px solid #e8cda0}
+#roomLibraryOverlay[data-rows="2"],#roomLibraryOverlay[data-rows="3"]{height:65%!important;max-height:none!important}
+#roomLibraryOverlay[data-rows="2"] #roomLibraryGrid,#roomLibraryOverlay[data-rows="3"] #roomLibraryGrid{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:auto;grid-template-rows:repeat(var(--reco-rows),minmax(0,1fr));align-items:stretch;justify-content:start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;gap:8px!important}
+#roomLibraryOverlay[data-rows="2"]{--reco-rows:2}
+#roomLibraryOverlay[data-rows="3"]{--reco-rows:3}
+#roomLibraryOverlay[data-rows="2"] .room-library-item,#roomLibraryOverlay[data-rows="3"] .room-library-item{height:100%!important;width:auto!important;min-width:0!important;max-width:none!important;aspect-ratio:1;align-self:stretch;margin:0!important;padding:0!important}
+#roomLibraryOverlay[data-rows="2"] .room-library-item img,#roomLibraryOverlay[data-rows="3"] .room-library-item img{height:100%!important;width:100%!important;object-fit:contain}
+`;document.head.append(roomGridStyle);
 function openRoomLibrary(){
+ roomGridMenu.classList.add('hidden');roomGridSettings.setAttribute('aria-expanded','false');applyRoomGridRows();
+ $('roomLibraryTitle').textContent='Platesamlingen · '+library.albums.length+' / 99';
  const grid=$('roomLibraryGrid');grid.replaceChildren();
  const albums=sortedAlbums(library.albums);
  $('roomLibraryEmpty').classList.toggle('hidden',albums.length>0);
