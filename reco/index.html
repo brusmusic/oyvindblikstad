@@ -496,7 +496,7 @@ async function api(path,options={}){const access=await token();const response=aw
 function updateAuth(){const connected=!!auth;document.body.classList.toggle('spotify-connected',connected);$('connection').textContent=connected?'Spotify tilkoblet':'Ikke tilkoblet';$('login').classList.toggle('hidden',connected);$('logout').classList.toggle('hidden',!connected)}
 $('login').onclick=async()=>{try{const verifier=random(),state=random();sessionStorage.setItem('muli_pkce',JSON.stringify({verifier,state}));const challenge=base64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));const params=new URLSearchParams({client_id:CLIENT_ID,response_type:'code',redirect_uri:REDIRECT,scope:SCOPES,state,code_challenge_method:'S256',code_challenge:challenge});location.href='https://accounts.spotify.com/authorize?'+params}catch(e){status(e.message)}};
 async function handleCallback(){const params=new URLSearchParams(location.search);if(!params.has('code')&&!params.has('error'))return;const legacyRedirect=params.get('reco_legacy_redirect')==='1';history.replaceState(null,'',location.pathname);if(params.has('error'))throw Error('Spotify-innlogging ble avbrutt: '+params.get('error'));const stored=JSON.parse(sessionStorage.getItem('muli_pkce')||'null');sessionStorage.removeItem('muli_pkce');if(!stored||stored.state!==params.get('state'))throw Error('Innloggingskontrollen mislyktes. Prøv igjen.');await exchange({client_id:CLIENT_ID,grant_type:'authorization_code',code:params.get('code'),redirect_uri:legacyRedirect?'https://oyvindblikstad.com/muli/':REDIRECT,code_verifier:stored.verifier});status('Spotify er tilkoblet.')}
-function logout(){sessionStorage.removeItem('muli_auth');auth=null;player?.disconnect();player=null;deviceId=null;$('toggle').disabled=true;$('previousTrack').disabled=true;$('nextTrack').disabled=true;$('roomToggle').disabled=true;$('roomPrevious').disabled=true;$('roomNext').disabled=true;roomPlaying=false;renderDeck();$('account').textContent='';updateAuth();status('Du er logget ut.')} $('logout').onclick=logout;
+function logout(){stopVinylBuffer();sessionStorage.removeItem('muli_auth');auth=null;player?.disconnect();player=null;deviceId=null;$('toggle').disabled=true;$('previousTrack').disabled=true;$('nextTrack').disabled=true;$('roomToggle').disabled=true;$('roomPrevious').disabled=true;$('roomNext').disabled=true;roomPlaying=false;renderDeck();$('account').textContent='';updateAuth();status('Du er logget ut.')} $('logout').onclick=logout;
 window.onSpotifyWebPlaybackSDKReady=()=>{sdkReady=true;startPlayer()};
 function startPlayer(){if(!sdkReady||!auth||player)return;startRoomPlaybackReconciliation();player=new Spotify.Player({name:'ReCo – nettleser',getOAuthToken:cb=>token().then(cb).catch(e=>status(e.message)),volume:0.6});player.addListener('ready',({device_id})=>{deviceId=device_id;status('Spotify-spilleren er klar. Velg en sang.');$('roomToggle').disabled=false;$('roomPrevious').disabled=false;$('roomNext').disabled=false});player.addListener('not_ready',()=>{deviceId=null;status('Spotify-spilleren er midlertidig utilgjengelig.')});player.addListener('initialization_error',({message})=>status(message));player.addListener('authentication_error',({message})=>status(message));player.addListener('account_error',()=>status('Spotify Premium kreves for avspilling.'));player.addListener('playback_error',({message})=>status(message));player.addListener('player_state_changed',s=>{if(!s)return;const track=s.track_window.current_track;if(track){$('nowTitle').textContent=track.name;$('nowArtist').textContent=track.artists.map(a=>a.name).join(', ');if(track.album?.uri&&!albumSwitchPending&&(!roomAlbum||roomAlbum.uri!==track.album.uri)){setRoomAlbum(cleanAlbum(track.album))}}syncRoomPlayer(s.paused,track);$('toggle').textContent=s.paused?'▶':'Ⅱ';$('toggle').disabled=false;$('previousTrack').disabled=false;$('nextTrack').disabled=false;if(!starting)playbackStatus(s.paused?'Pauset':'Spiller nå')});player.connect().then(ok=>{if(!ok)status('Kunne ikke starte Spotify-spilleren i denne nettleseren.')}).catch(e=>status(e.message))}
 $('searchForm').onsubmit=async e=>{e.preventDefault();const query=$('query').value.trim();if(!query)return;status('Søker …');$('results').replaceChildren();try{const data=await api('search?'+new URLSearchParams({q:query,type:'track',limit:'10'}));const tracks=data.tracks?.items||[];searchTracks=tracks;for(const track of tracks){const row=document.createElement('div');row.className='track';const image=document.createElement('img');image.src=track.album?.images?.at(-1)?.url||'';image.alt='';const info=document.createElement('div');info.className='info';const title=document.createElement('strong');title.textContent=track.name;const artist=document.createElement('small');artist.textContent=track.artists.map(a=>a.name).join(', ');info.append(title,artist);const play=document.createElement('button');play.textContent='▶ Spill';play.dataset.uri=track.uri;play.onclick=()=>playTrack(track,play);row.append(image,info,play);$('results').append(row)}status(tracks.length?tracks.length+' treff':'Ingen treff')}catch(err){status(err.message)}};
@@ -728,10 +728,24 @@ async function loadAlbumTracks(album,container,requestId){
  }catch(e){if(requestId===detailRequest&&container.isConnected)msg.textContent='Kunne ikke hente sporlisten: '+e.message}
 }
 
+const vinylBufferAudio=new Audio('vinyl_buffering.mp3');
+vinylBufferAudio.preload='auto';
+let vinylDelay=null,vinylLimit=null,vinylFade=null,vinylGeneration=0,vinylAlbum=null;
+function stopVinylBuffer(fade=false){
+ ++vinylGeneration;clearTimeout(vinylDelay);clearTimeout(vinylLimit);clearInterval(vinylFade);vinylAlbum=null;
+ if(fade&&!vinylBufferAudio.paused){const start=performance.now(),volume=vinylBufferAudio.volume;vinylFade=setInterval(()=>{const p=Math.min(1,(performance.now()-start)/300);vinylBufferAudio.volume=volume*(1-p);if(p===1){clearInterval(vinylFade);vinylBufferAudio.pause();vinylBufferAudio.currentTime=0;}},20);}
+ else{vinylBufferAudio.pause();vinylBufferAudio.currentTime=0;}
+}
+function startVinylBuffer(albumId){
+ stopVinylBuffer();vinylAlbum=albumId;const generation=vinylGeneration;
+ vinylDelay=setTimeout(async()=>{if(generation!==vinylGeneration)return;try{const state=await player?.getCurrentState();if(generation!==vinylGeneration)return;if(state&&!state.paused&&state.track_window?.current_track?.album?.id===albumId){stopVinylBuffer();return;}}catch{}
+ if(generation!==vinylGeneration)return;vinylBufferAudio.volume=.6;vinylBufferAudio.play().catch(()=>{});},1000);
+ vinylLimit=setTimeout(()=>{if(generation===vinylGeneration)stopVinylBuffer(true)},15000);
+}
 async function playAlbum(album,position=0){
  setRoomAlbum(album);
  if(!deviceId){personalNote('Koble til Spotify Premium og vent til spilleren er klar.');$('settings').classList.remove('hidden');return}
- const request=++albumSwitchToken;albumSwitchPending=album.id;playConfirmationDeadline=Date.now()+10000;
+ startVinylBuffer(album.id);const request=++albumSwitchToken;albumSwitchPending=album.id;playConfirmationDeadline=Date.now()+10000;
  clearTimeout(playConfirmationTimer);roomPlaying=true;playingAlbumId=album.id;document.body.classList.add('room-music-playing');document.body.classList.remove('music-paused');renderDeck();roomApplyPlayback('Venter på Spotify …');
  $('roomPlay').textContent='Ⅱ';$('roomPlay').disabled=true;
  try{
@@ -740,9 +754,9 @@ async function playAlbum(album,position=0){
   if(request!==albumSwitchToken)return;
   $('roomNow').textContent=album.name+' · '+album.artist;$('nowTitle').textContent=album.name;$('nowArtist').textContent=album.artist;$('toggle').disabled=false;
   personalNote('Kommando sendt. Venter på bekreftelse fra Spotify …');
-  playConfirmationTimer=setTimeout(()=>{if(albumSwitchPending===album.id){albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Spotify bekreftet ikke avspillingen. Trykk spill av igjen.');$('roomPlay').textContent='▶';$('toggle').textContent='▶';personalNote('Spotify svarte ikke med avspillingsstatus for «'+album.name+'».');}},10000);
+  playConfirmationTimer=setTimeout(()=>{if(albumSwitchPending===album.id){stopVinylBuffer(true);albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Spotify bekreftet ikke avspillingen. Trykk spill av igjen.');$('roomPlay').textContent='▶';$('toggle').textContent='▶';personalNote('Spotify svarte ikke med avspillingsstatus for «'+album.name+'».');}},10000);
  }catch(e){
-  if(request===albumSwitchToken){clearTimeout(playConfirmationTimer);albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Avspilling feilet: '+e.message);personalNote('Avspilling feilet: '+e.message);$('roomPlay').textContent='▶'}
+  if(request===albumSwitchToken){stopVinylBuffer(true);clearTimeout(playConfirmationTimer);albumSwitchPending=null;roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback('Avspilling feilet: '+e.message);personalNote('Avspilling feilet: '+e.message);$('roomPlay').textContent='▶'}
  }finally{if(request===albumSwitchToken)$('roomPlay').disabled=false}
 }
 
@@ -776,6 +790,7 @@ function setRoomAlbum(album){
 }
 function startRoomPlaybackReconciliation(){if(roomPlaybackReconcileTimer)return;roomPlaybackReconcileTimer=setInterval(async()=>{if(!player||roomPlaybackBusy||albumSwitchPending)return;try{const state=await player.getCurrentState();if(!state)return;const track=state.track_window?.current_track;if(!track)return;const playing=!state.paused;const albumId=String(track.album?.id||'');if(roomPlaying!==playing||(playing&&albumId&&playingAlbumId!==albumId)){syncRoomPlayer(state.paused,track);return}const active=playing;if(document.body.classList.contains('room-music-playing')!==active)roomApplyPlayback()}catch{}},1500)}
 function syncRoomPlayer(paused,track){
+ if(!paused&&vinylAlbum&&track?.album?.id===vinylAlbum)stopVinylBuffer(true);
  if(albumSwitchPending){
   const requested=albumSwitchPending;
   if(!paused&&track?.album?.id===requested){clearTimeout(playConfirmationTimer);playConfirmationTimer=null;playingAlbumId=requested;albumSwitchPending=null;}
@@ -976,6 +991,7 @@ async function roomFadeOut(){
 }
 async function roomRestoreVolume(volume){if(volume!==null&&player?.setVolume)try{await player.setVolume(volume)}catch{}}
 async function roomSelectAlbum(album){
+ stopVinylBuffer(true);
  if(roomPlaybackBusy)return;
  const wasPlaying=roomPlaying;
  if(wasPlaying&&playingAlbumId===album.id)return;
@@ -1032,7 +1048,7 @@ async function roomToggleTurntable(){
  if(roomPlaybackBusy){if(roomSelectingAlbum)roomQueuedPlay=true;return;}
  if(!roomAlbum){openRoomLibrary();return}
  const pauseIntent=roomPlaying&&playingAlbumId===roomAlbum.id;
- if(pauseIntent){roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback();if(albumSwitchPending){clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null}}
+ if(pauseIntent){stopVinylBuffer(true);roomPlaying=false;document.body.classList.remove('room-music-playing');document.body.classList.add('music-paused');renderDeck();roomApplyPlayback();if(albumSwitchPending){clearTimeout(playConfirmationTimer);playConfirmationTimer=null;albumSwitchPending=null}}
  if(albumSwitchPending){
   const pendingState=await readRoomSpotifyState();
   if(pendingState&&!pendingState.paused&&pendingState.albumId===roomAlbum.id){
@@ -1067,6 +1083,7 @@ async function roomToggleTurntable(){
     if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
     else note='Venter på bekreftelse fra Spotify …';
    }else{
+    startVinylBuffer(roomAlbum.id);
     if(live?.source==='sdk')await player.resume();
     else if(live)await api('me/player/play',{method:'PUT'});
     else if(player)await player.resume();
@@ -1083,7 +1100,7 @@ async function roomToggleTurntable(){
    if(confirmed)syncRoomPlayer(confirmed.paused,confirmed.track);
    else note='Venter på bekreftelse fra Spotify …';
   }else startSelectedAlbum=true;
- }catch(e){note='Spotify-feil: '+e.message}
+ }catch(e){stopVinylBuffer(true);note='Spotify-feil: '+e.message}
  finally{roomPlaybackBusy=false;if(!startSelectedAlbum)roomApplyPlayback(note)}
  if(startSelectedAlbum)await playAlbum(roomAlbum);
 }
