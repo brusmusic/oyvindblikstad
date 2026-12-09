@@ -1259,6 +1259,66 @@ const clerkHelp=document.createElement('button');clerkHelp.type='button';clerkHe
 clerkHelp.onclick=()=>{const panel=$('spotifyTips');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);clerkHelp.setAttribute('aria-expanded',String(opening));if(opening){$('tipsStatus').textContent='Hva kan jeg hjelpe deg med?';panel.scrollIntoView({block:'nearest'});}};
 $('shopStaffPortrait').onclick=()=>clerkHelp.click();$('shopStaffPortrait').tabIndex=0;$('shopStaffPortrait').setAttribute('role','button');$('shopStaffPortrait').setAttribute('aria-label','Snakk med Maja');$('shopStaffPortrait').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clerkHelp.click()}};
 
+
+/* ReCo immersive record shop v1 — image coordinates 1024 × 1536. */
+const shopScene=document.createElement('div');
+shopScene.id='recoShopScene';
+shopScene.innerHTML='<svg viewBox="0 0 1024 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Platebutikken"><image href="reco_store.png" width="1024" height="1536"/><image id="shopMajaAvatar" href="shop-clerk.png" x="590" y="395" width="225" height="270" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Snakk med Maja"/><g id="shopShelfHits" fill="transparent" stroke="transparent"><path d="M0 740 L320 720 L645 722 L704 880 L695 1265 L455 1536 L0 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/><path d="M802 897 L833 782 L1024 725 L1024 1536 L801 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/></g><g id="shopPerspectiveCovers"></g><path id="shopExitHit" d="M701 1080 L800 1080 L799 1536 L552 1536 Z" fill="transparent" tabindex="0" role="button" aria-label="Tilbake til lytterommet"/></svg>';
+$('shopPanel').prepend(shopScene);
+const shopStyle=document.createElement('style');
+shopStyle.textContent=`
+body[data-focus="shop"] #shopPanel:not(.hidden){padding:0!important;overflow:hidden!important;background:#160e09;display:flex!important;justify-content:center;align-items:center}
+#recoShopScene{position:relative;width:min(100vw,calc(100dvh * 2 / 3));height:min(100dvh,150vw);flex:none;line-height:0}
+#recoShopScene>svg{width:100%;height:100%;display:block}
+#recoShopScene [role=button]{cursor:pointer;outline:none}
+#recoShopScene [role=button]:focus-visible{outline:2px solid #ffe2a0}
+#shopPanel .shop-room-nav,#shopPanel .shop-counter,#shopPanel .shop-crates,#shopPanel #shopFrontRow{display:none!important}
+#shopPanel #shopSearchArea:not(.hidden),#shopPanel #spotifyTips:not(.hidden){position:absolute;z-index:20;line-height:1.45;background:#23170ff5;color:#f3e3cf;border:1px solid #98724f;border-radius:12px;padding:16px;overflow:auto;box-shadow:0 12px 40px #000a}
+#shopPanel #shopSearchArea:not(.hidden){inset:8% 5%;max-height:84%}
+#shopPanel #spotifyTips:not(.hidden){left:5%;right:5%;top:19%;max-height:48%;margin:0!important}
+#shopPanel #spotifyTips h2{font-size:18px}
+#shopPanel .shop-overlay-close{float:right;padding:5px 10px;background:transparent;color:#f3e3cf;border:1px solid #98724f;border-radius:50%;margin:0 0 8px 8px}
+#shopPanel #shopSearchArea .shop-wishlist-bar{display:flex!important}
+#shopPanel #shopSearchArea #shopBackRoom{display:none}
+#shopPanel #shopSearchArea #shopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#recoShopScene[data-debug] #shopShelfHits path,#recoShopScene[data-debug] #shopExitHit{fill:#ffb43c33;stroke:#ffb43c}
+`;
+document.head.append(shopStyle);
+const shopSvg=shopScene.querySelector('svg'),shopCoverLayer=$('shopPerspectiveCovers');
+const shopQuads=[
+[[28,832],[205,807],[247,1051],[62,1145]],
+[[235,811],[382,788],[421,965],[278,1048]],
+[[414,783],[533,761],[560,947],[449,975]],
+[[553,755],[644,744],[662,887],[579,918]]
+];
+function shopBindHit(el,fn){el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+function shopCloseOverlays(){$('shopSearchArea').classList.add('hidden');$('spotifyTips').classList.add('hidden');}
+function shopOpenSearch(){shopCloseOverlays();$('shopSearchArea').classList.remove('hidden');$('albumQuery').focus()}
+shopScene.querySelectorAll('#shopShelfHits path').forEach(el=>shopBindHit(el,shopOpenSearch));
+shopBindHit($('shopExitHit'),()=>{$('shopRoomExit').click()});
+shopBindHit($('shopMajaAvatar'),()=>{const open=$('spotifyTips').classList.contains('hidden');shopCloseOverlays();if(open){$('spotifyTips').classList.remove('hidden');$('tipsStatus').textContent='Hva kan jeg hjelpe deg med?';}});
+for(const id of ['shopSearchArea','spotifyTips']){const b=document.createElement('button');b.type='button';b.className='shop-overlay-close';b.textContent='×';b.setAttribute('aria-label','Lukk');b.onclick=shopCloseOverlays;$(id).prepend(b);shopScene.append($(id))}
+const oldShopRenderFront=renderShopFront;
+renderShopFront=function(albums){
+ oldShopRenderFront(albums);
+ shopCoverLayer.replaceChildren();
+ albums.slice(0,4).forEach((a,i)=>{
+ const q=shopQuads[i],ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');
+ const fo=document.createElementNS(ns,'foreignObject');fo.setAttribute('width','1024');fo.setAttribute('height','1536');fo.style.pointerEvents='none';
+ const img=document.createElement('img');img.src=a.image;img.alt='';img.style.cssText='position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;transform-origin:0 0;pointer-events:none;';
+ const [p0,p1,p2,p3]=q;
+ const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dx3=p0[0]-p1[0]+p2[0]-p3[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],dy3=p0[1]-p1[1]+p2[1]-p3[1],det=dx1*dy2-dx2*dy1;
+ const u=(dx3*dy2-dx2*dy3)/det,v=(dx1*dy3-dx3*dy1)/det;
+ const m=[(p1[0]-p0[0]+u*p1[0])/256,(p1[1]-p0[1]+u*p1[1])/256,0,u/256,(p3[0]-p0[0]+v*p3[0])/256,(p3[1]-p0[1]+v*p3[1])/256,0,v/256,0,0,1,0,p0[0],p0[1],0,1];
+ img.style.transform='matrix3d('+m.join(',')+')';img.style.filter='brightness(.86) saturate(.9)';
+ fo.append(img);g.append(fo);const hit=document.createElementNS(ns,'polygon');hit.setAttribute('points',q.map(p=>p.join(',')).join(' '));hit.setAttribute('fill','transparent');hit.setAttribute('role','button');hit.setAttribute('tabindex','0');hit.setAttribute('aria-label',a.name+' – '+a.artist);shopBindHit(hit,()=>{shopCloseOverlays();openShopSleeve(a)});g.append(hit);shopCoverLayer.append(g);
+ });
+};
+const oldResetShopHelp=resetShopHelp;
+resetShopHelp=function(){shopCloseOverlays();shopCoverLayer.replaceChildren();oldResetShopHelp()};
+if(new URLSearchParams(location.search).has('shopdebug'))shopScene.dataset.debug='1';
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&libraryView==='shop'&&$('shopSleeve').classList.contains('hidden')){if(!$('shopSearchArea').classList.contains('hidden')||!$('spotifyTips').classList.contains('hidden'))shopCloseOverlays();else $('shopRoomExit').click()}});
+
 /* The hotspot is still clickable for Spotify login, but the visible status
    now lives on the amplifier rather than as a separate indicator dot. */
 const roomAmpStatus=document.createElement('img');
