@@ -417,6 +417,20 @@ body.spotify-connected .room-amp-status{filter:none}
 .wall-top-slot{display:flex;align-items:flex-end;transform-style:preserve-3d}
 .wall-top-slot img{height:94%;align-self:flex-end;transform:perspective(700px) rotateY(7deg) rotateX(1.5deg);transform-origin:bottom center;box-shadow:4px 7px 9px #000b,0 1px 0 #d8b98b66;transition:filter 2.5s ease,transform .35s ease}
 body.room-music-playing .wall-top-slot img{filter:brightness(.1)}
+
+/* Room geometry: coordinates measured against the 600 x 800 room artwork. */
+.immersive-scene{height:100dvh;width:75dvh;aspect-ratio:3/4;flex:0 0 75dvh;max-width:none}
+.immersive-cover-frame{left:34.83%;top:16.25%;width:34.5%;height:auto;aspect-ratio:1;box-shadow:none}
+.immersive-cover-frame img{object-fit:cover}
+.wall-top-slot{left:7.2%;width:16%;height:auto;aspect-ratio:1;top:auto!important}
+.wall-top-slot:nth-child(1){bottom:79.25%}
+.wall-top-slot:nth-child(2){bottom:65.125%}
+.wall-top-slot:nth-child(3){bottom:50%}
+.wall-top-slot img{height:100%;object-fit:cover}
+.room-record-shelf{left:38.33%;top:65%;width:31.67%;height:9.75%}
+.room-amp-status,.room-spotify-hotspot{left:39.67%!important;top:58.375%!important;width:28.33%!important;height:5.25%!important;right:auto!important;bottom:auto!important}
+.room-amp-status{object-fit:fill;filter:none!important}
+.room-spotify-hotspot{z-index:9;border-radius:0!important;min-height:0!important;padding:0!important}
 </style>
 </head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
@@ -1143,6 +1157,7 @@ const roomAmpStatus=document.createElement('img');
 roomAmpStatus.id='roomAmpStatus';
 roomAmpStatus.className='room-amp-status';
 roomAmpStatus.src='amp-off.jpg';
+for(const src of ['amp-off.jpg','amp-on.jpg']){const img=new Image();img.src=src;}
 roomAmpStatus.alt='Forsterker: Spotify ikke tilkoblet';
 $('roomSpotifyHotspot')?.setAttribute('aria-label','Åpne Spotify-tilkobling via forsterkeren');
 document.querySelector('.immersive-scene')?.append(roomAmpStatus);
