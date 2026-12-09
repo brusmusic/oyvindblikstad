@@ -1456,7 +1456,7 @@ body[data-focus="shop"] #shopPanel:not(.hidden){padding:0!important;overflow:hid
 #shopPanel .shop-room-nav,#shopPanel .shop-counter,#shopPanel .shop-crates,#shopPanel #shopFrontRow{display:none!important}
 #shopPanel #shopSearchArea:not(.hidden),#shopPanel #spotifyTips:not(.hidden){position:absolute;z-index:20;line-height:1.45;background:#23170ff5;color:#f3e3cf;border:1px solid #98724f;border-radius:12px;padding:16px;overflow:auto;box-shadow:0 12px 40px #000a}
 #shopPanel #shopSearchArea:not(.hidden){inset:8% 5%;max-height:84%}
-#shopPanel #spotifyTips:not(.hidden){left:5%;right:5%;top:19%;max-height:48%;margin:0!important}
+#shopPanel #spotifyTips:not(.hidden){left:3%;right:auto;top:3%;width:44%;max-height:39%;box-sizing:border-box;margin:0!important;padding:clamp(7px,1.6vw,14px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #shopPanel #spotifyTips h2{font-size:18px}
 #shopPanel .shop-overlay-close{float:right;padding:5px 10px;background:transparent;color:#f3e3cf;border:1px solid #98724f;border-radius:50%;margin:0 0 8px 8px}
 #shopPanel #shopSearchArea .shop-wishlist-bar{display:flex!important}
@@ -1595,7 +1595,14 @@ const majaStyles=document.createElement('style');majaStyles.textContent=`
 #majaNews[hidden],#majaMore[hidden],#spotifyTips [hidden]{display:none!important}
 #spotifyTips #tipsStatus{font-size:13px;margin:8px 0;color:#f4dfbf}
 #shopPanel #spotifyTips.maja-results #majaActions{display:none}
-#shopPanel #spotifyTips.maja-results{max-height:24%;top:19%}
+#shopPanel #spotifyTips.maja-results:not(.hidden){left:3%;right:auto;top:3%;width:44%;max-height:39%}
+#spotifyTips .row{gap:5px;flex-wrap:wrap}
+#spotifyTips h2{font-size:clamp(13px,3.5vw,18px)!important}
+#spotifyTips p,#spotifyTips #tipsStatus{font-size:clamp(11px,2.8vw,13px);line-height:1.35;margin:5px 0;overflow-wrap:anywhere}
+#spotifyTips #majaActions{gap:4px;margin:5px 0}
+#spotifyTips #majaActions button,#spotifyTips #majaMore,#spotifyTips #majaNews button,#spotifyTips .shop-overlay-close{font-size:clamp(10px,2.7vw,12px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;padding:5px 6px;min-height:0}
+#spotifyTips #majaNews{padding:6px;margin:5px 0}
+#spotifyTips .shop-overlay-close{position:sticky;top:0;z-index:2;float:right;background:#34251c}
 #shopPanel .shop-record-actions{grid-template-columns:1fr auto 1fr}
 `;document.head.append(majaStyles);
 const majaBack=document.createElement('button');majaBack.type='button';majaBack.textContent='← Spør om noe annet';majaBack.hidden=true;majaBack.onclick=()=>majaResetDialog();majaPanel.append(majaBack);
