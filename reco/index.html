@@ -1820,9 +1820,9 @@ function shopRefreshNowPlaying(){
  const active=libraryView==='shop'&&!!album&&shopPreviewActive;
  board.hidden=!active;
  if(!active)return;
- const cover=board.querySelector('img'),title=board.querySelector('.reco-board-title'),artist=board.querySelector('.reco-board-artist');
+ const cover=board.querySelector('img');
  if(cover.getAttribute('src')!==(album.image||null)){if(album.image)cover.src=album.image;else cover.removeAttribute('src')}
- cover.hidden=!album.image;title.textContent=album.name||'';artist.textContent=album.artist||'';
+ cover.hidden=!album.image;cover.alt=album.name||'';
  board.setAttribute('aria-label','Åpne platen som spilles: '+album.name+' – '+album.artist);
 }
 function shopRefreshLamp(){
@@ -1858,17 +1858,17 @@ async function shopStopAtDeck(){
 }
 const shopNowPlaying=document.createElement('button');
 shopNowPlaying.type='button';shopNowPlaying.id='recoShopNowPlaying';shopNowPlaying.hidden=true;
-shopNowPlaying.innerHTML='<span class="reco-board-heading">NOW PLAYING</span><img alt=""><span class="reco-board-title"></span><span class="reco-board-artist"></span>';
+shopNowPlaying.innerHTML='<span class="reco-board-heading">YOU HEAR</span><img alt="">';
 shopNowPlaying.onclick=()=>{const a=shopPreviewAlbum;if(!a||!shopPreviewActive)return;shopCloseOverlays();openShopSleeve(a)};
 shopScene.append(shopNowPlaying);
 const shopNowStyle=document.createElement('style');
 shopNowStyle.textContent=`
-#recoShopNowPlaying{position:absolute;z-index:5;left:83%;top:28.2%;width:13.2%;height:12.4%;padding:3% 0.5% 0.5%;background:transparent;border:0;border-radius:0;box-shadow:none;color:#e8d9c3;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:3%;font-family:Georgia,serif;line-height:1.12;text-align:center;overflow:hidden;cursor:pointer}
+#recoShopNowPlaying{position:absolute;z-index:5;left:83%;top:28.2%;width:13.2%;height:12.4%;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:#e8d9c3;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:7%;container-type:inline-size;font-family:Georgia,serif;line-height:1.12;text-align:center;overflow:hidden;cursor:pointer}
 #recoShopNowPlaying[hidden]{display:none!important}
 #recoShopNowPlaying:hover,#recoShopNowPlaying:active{background:transparent;box-shadow:none}
 #recoShopNowPlaying:focus-visible{outline:1px solid #e8d9c3}
-#recoShopNowPlaying .reco-board-heading{font-size:clamp(5px,1.65vw,12px);letter-spacing:.055em;white-space:nowrap}
-#recoShopNowPlaying img{width:72%;aspect-ratio:1;object-fit:contain;max-height:47%;filter:brightness(.92)}
+#recoShopNowPlaying .reco-board-heading{font-size:10px;font-size:13cqw;letter-spacing:.055em;white-space:nowrap}
+#recoShopNowPlaying img{width:86%;aspect-ratio:1;object-fit:contain;max-height:72%;filter:brightness(.92)}
 #recoShopNowPlaying .reco-board-title,#recoShopNowPlaying .reco-board-artist{font-size:clamp(5px,1.5vw,11px);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 #recoShopNowPlaying .reco-board-artist{opacity:.8;-webkit-line-clamp:1}
 `;document.head.append(shopNowStyle);
