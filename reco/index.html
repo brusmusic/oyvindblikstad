@@ -349,6 +349,8 @@ body.spotify-connected .room-spotify-hotspot:after{background:#f9d6a0;box-shadow
 @keyframes recoShoePeek{0%,100%{height:2.8%}32%,58%{height:5%}}
 @media(prefers-reduced-motion:reduce){#immersiveRoom #roomShopKeys.reco-shoe-peek{animation:none}}
 body.room-music-playing #roomShopKeys{filter:brightness(.55)}
+body.room-music-playing #recoInfoToggle{opacity:.18;transition:opacity 2.5s ease}
+body.room-music-playing #recoInfoToggle:hover,body.room-music-playing #recoInfoToggle:focus-visible,body.room-music-playing #recoInfoToggle[aria-expanded="true"]{opacity:1;transition:opacity .2s ease}
 #roomShopKeys:focus-visible{outline:2px solid #eacb9b;outline-offset:-3px}
 
 .room-spotify-connect-cta{position:absolute;z-index:8;left:18%;right:18%;bottom:8.5%;min-height:44px;border:1px solid #d8bb80;border-radius:999px;background:#4a3a24e8;color:#f7e8cc;box-shadow:0 4px 18px #0008;font-family:inherit;font-size:15px;letter-spacing:.01em;cursor:pointer}.room-spotify-connect-cta:active{transform:scale(.98)}body.spotify-connected .room-spotify-connect-cta{display:none}
