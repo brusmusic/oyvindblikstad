@@ -1763,11 +1763,11 @@ shopBindHit($('shopExitHit'),()=>{$('shopRoomExit').click()});
 /* Shop listening station: use the photographed left deck and its desk lamp. */
 const shopDeckNS='http://www.w3.org/2000/svg';
 const shopLampDefs=document.createElementNS(shopDeckNS,'defs');
-shopLampDefs.innerHTML='<clipPath id="recoShopLampOffClip"><path d="M324 554 Q340 549 367 551 Q393 551 408 558 Q409 564 389 569 Q355 575 330 569 Q319 565 324 554Z"/></clipPath><radialGradient id="recoShopLampDim"><stop offset="0" stop-color="#594737"/><stop offset="1" stop-color="#30271f"/></radialGradient><radialGradient id="recoShopLampGlow"><stop offset="0" stop-color="#ffd99b" stop-opacity=".24"/><stop offset="1" stop-color="#ffb35e" stop-opacity="0"/></radialGradient>';
+shopLampDefs.innerHTML='<clipPath id="recoShopLampOffClip"><path d="M324 554 Q340 549 367 551 Q393 551 408 558 Q409 564 389 569 Q355 575 330 569 Q319 565 324 554Z"/></clipPath><radialGradient id="recoShopLampDim"><stop offset="0" stop-color="#594737"/><stop offset="1" stop-color="#30271f"/></radialGradient><radialGradient id="recoShopLampGlow"><stop offset="0" stop-color="#ffd99b" stop-opacity=".52"/><stop offset="1" stop-color="#ffb35e" stop-opacity="0"/></radialGradient>';
 shopSvg.prepend(shopLampDefs);
 const shopLamp=document.createElementNS(shopDeckNS,'g');
 shopLamp.id='recoShopLamp';shopLamp.setAttribute('pointer-events','none');
-shopLamp.innerHTML='<ellipse class="shop-lamp-glow" cx="366" cy="568" rx="92" ry="85" fill="url(#recoShopLampGlow)"/><g class="shop-lamp-off"><ellipse cx="366" cy="561" rx="45" ry="12" fill="url(#recoShopLampDim)" clip-path="url(#recoShopLampOffClip)"/><ellipse cx="366" cy="568" rx="43" ry="4" fill="#201a15" opacity=".32"/></g>';
+shopLamp.innerHTML='<ellipse class="shop-lamp-glow" cx="366" cy="568" rx="92" ry="85" fill="url(#recoShopLampGlow)"/><ellipse class="shop-lamp-glow" cx="366" cy="561" rx="42" ry="9" fill="#ffe0a3" opacity=".85"/><g class="shop-lamp-off"><ellipse cx="366" cy="561" rx="45" ry="12" fill="url(#recoShopLampDim)" clip-path="url(#recoShopLampOffClip)"/><ellipse cx="366" cy="568" rx="43" ry="4" fill="#201a15" opacity=".32"/></g>';
 shopSvg.insertBefore(shopLamp,$('shopMajaAvatar'));
 const shopDeckHit=document.createElementNS(shopDeckNS,'path');
 shopDeckHit.id='shopDeckHit';shopDeckHit.setAttribute('d','M331 591 L535 591 L542 674 L331 674 Z');shopDeckHit.setAttribute('fill','transparent');shopDeckHit.setAttribute('role','button');shopDeckHit.setAttribute('tabindex','0');shopDeckHit.setAttribute('aria-label','Stopp prøvelytting');
@@ -1786,9 +1786,8 @@ function shopRefreshLamp(){
 function shopSyncPreviewState(state){
  if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||!shopPreviewAlbum)return;
  const id=state.track_window?.current_track?.album?.id;
- if(!state.paused&&id!==shopPreviewAlbum.id)return;
- const active=!state.paused&&id===shopPreviewAlbum.id;
- if(active!==shopPreviewActive){shopPreviewActive=active;if(!active)shopPreviewAlbum=null;shopRefreshLamp();shopRenderResults()}
+ const active=!!id&&!state.paused&&id===shopPreviewAlbum.id;
+ if(active!==shopPreviewActive){shopPreviewActive=active;shopRenderResults()}shopRefreshLamp();
 }
 async function shopStopAtDeck(){
  if(recoRoomTransition||libraryView!=='shop')return;
@@ -1797,6 +1796,8 @@ async function shopStopAtDeck(){
  await shopListen(shopPreviewAlbum);
 }
 shopBindHit(shopDeckHit,shopStopAtDeck);shopRefreshLamp();
+let shopLampReconcileBusy=false;
+setInterval(async()=>{if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||!shopPreviewAlbum||!player||shopLampReconcileBusy)return;shopLampReconcileBusy=true;const expected=shopPreviewAlbum;try{const state=await player.getCurrentState();if(libraryView==='shop'&&!recoRoomTransition&&!shopPreviewTask&&shopPreviewAlbum===expected){if(state)shopSyncPreviewState(state);else if(shopPreviewActive){shopPreviewActive=false;shopRefreshLamp();shopRenderResults()}}}catch{}finally{shopLampReconcileBusy=false}},1200);
 
 shopBindHit($('shopMajaAvatar'),()=>{const open=$('spotifyTips').classList.contains('hidden');shopCloseOverlays();if(open){$('spotifyTips').classList.remove('hidden');$('tipsStatus').textContent='Hva kan jeg hjelpe deg med?';}});
 for(const id of ['shopSearchArea','spotifyTips']){const b=document.createElement('button');b.type='button';b.className='shop-overlay-close';b.textContent='×';b.setAttribute('aria-label','Lukk');b.onclick=shopCloseOverlays;$(id).prepend(b);shopScene.append($(id))}
