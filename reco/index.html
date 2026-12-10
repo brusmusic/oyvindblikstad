@@ -1472,7 +1472,7 @@ const recoGuide=recoMakeGuide('recoRoomGuide','Trykkflater i lytterommet');
 const recoShopGuide=recoMakeGuide('recoShopGuide','Trykkflater i platebutikken');
 function recoGuideLabel(g,label){const el=document.createElement('span');el.textContent=label;g.append(el);return el}
 const recoGuideTargets=[['immersiveCoverToggle','Play / pause',.64],['immersiveTurntable','Play',.38],['roomSpotifyHotspot','Connection',.12],['roomRecordShelf','Platesamling',.43],['roomShopKeys','Platebutikk',.62]].map(([id,label,depth])=>({id,depth,el:recoGuideLabel(recoGuide,label)}));
-const recoShopGuideTargets=[['Snakk med Maja',700,465],['Stopp prøvelytting',435,630],['Bla i plater',260,960],['Finn en plate',900,1040],['Lytterommet',690,1410]].map(([label,x,y])=>({x,y,el:recoGuideLabel(recoShopGuide,label)}));
+const recoShopGuideTargets=[['Snakk med Maja',700,510],['Stopp prøvelytting',435,630],['Bla i plater',260,960],['Finn en plate',900,1040],['Lytterommet',690,1410]].map(([label,x,y])=>({x,y,el:recoGuideLabel(recoShopGuide,label)}));
 recoGuideScene.append(recoGuide);
 function recoGuideIsHome(){return document.body.classList.contains('sleeve-idle')&&$('immersiveRoom').getAttribute('aria-hidden')==='false'}
 function recoGuideIsShop(){return libraryView==='shop'&&!$('shopPanel').classList.contains('hidden')&&!!$('recoShopScene')}
@@ -1761,7 +1761,7 @@ $('shopStaffPortrait').onclick=()=>clerkHelp.click();$('shopStaffPortrait').tabI
 /* ReCo immersive record shop v1 — image coordinates 1024 × 1536. */
 const shopScene=document.createElement('div');
 shopScene.id='recoShopScene';
-shopScene.innerHTML='<svg viewBox="0 0 1024 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Platebutikken"><image href="reco_store.png" width="1024" height="1536"/><image id="shopMajaAvatar" href="Shop_clerk2_behind_desk.png" x="480" y="373" width="440" height="293" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Snakk med Maja"/><g id="shopShelfHits" fill="transparent" stroke="transparent"><path d="M0 740 L320 720 L645 722 L704 880 L695 1265 L455 1536 L0 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/><path d="M802 897 L833 782 L1024 725 L1024 1536 L801 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/></g><g id="shopPerspectiveCovers"></g><path id="shopExitHit" d="M701 1080 L800 1080 L799 1536 L552 1536 Z" fill="transparent" tabindex="0" role="button" aria-label="Tilbake til lytterommet"/></svg>';
+shopScene.innerHTML='<svg viewBox="0 0 1024 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Platebutikken"><image href="reco_store.png" width="1024" height="1536"/><image id="shopMajaAvatar" href="Shop_clerk2_behind_desk.png" x="476" y="379" width="450" height="300" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Snakk med Maja"/><g id="shopShelfHits" fill="transparent" stroke="transparent"><path d="M0 740 L320 720 L645 722 L704 880 L695 1265 L455 1536 L0 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/><path d="M802 897 L833 782 L1024 725 L1024 1536 L801 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/></g><g id="shopPerspectiveCovers"></g><path id="shopExitHit" d="M701 1080 L800 1080 L799 1536 L552 1536 Z" fill="transparent" tabindex="0" role="button" aria-label="Tilbake til lytterommet"/></svg>';
 $('shopPanel').prepend(shopScene);
 const shopStyle=document.createElement('style');
 shopStyle.textContent=`
@@ -1879,8 +1879,8 @@ renderShopFront=function(albums){
 if('ResizeObserver' in window)new ResizeObserver(shopPaintCoverArt).observe(shopScene);
 else window.addEventListener('resize',shopPaintCoverArt);
 const shopDailyAvatars=[
- {file:'Shop_clerk2_behind_desk.png',x:388,y:250,w:625,h:416},
- {file:'Shop_clerk4_behind_desk.png',x:388,y:250,w:625,h:416},
+ {file:'Shop_clerk2_behind_desk.png',x:476,y:379,w:450,h:300},
+ {file:'Shop_clerk4_behind_desk.png',x:476,y:379,w:450,h:300},
  {file:'Shop_clerk1_front_desk.png',x:559,y:355,w:349,h:523},
  {file:'Shop_clerk3_standing.png',x:575,y:416,w:347,h:520}
 ];
