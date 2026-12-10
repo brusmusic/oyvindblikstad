@@ -488,6 +488,26 @@ body[data-focus="shop"] #shopPanel .shop-wishlist-bar{display:none}
 #shopSleevePages>section{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:8px;display:flex;flex-direction:column;justify-content:center}
 #shopSleevePages img{width:100%;object-fit:contain;max-height:75vh}
 .shop-clerk-help[hidden]{display:none!important}
+
+/* ReCo booklet: walnut, muted brass and warm ivory. Keep room hotspots untouched. */
+#shopSleeve{color:#ead9c2}
+#shopSleeve button:not(.reco-explore-playback button),
+#albumDetail .album-actions button,
+#albumDetail .reco-relations button,
+#artistBio button,
+#discographyPanel button:not(.album-card){
+ background:#5b3d2b;color:#f5e6d2;border:1px solid #967252;
+ border-radius:12px;box-shadow:0 2px 5px #0003;transition:background .18s,border-color .18s;
+}
+#shopSleeve #shopSleeveClose{background:#493326}
+#shopSleeve #shopSleevePrev,#shopSleeve #shopSleeveNext{background:#493326;min-width:44px;min-height:44px}
+#shopSleeve #shopSleeveMaybe{background:#39291e}
+#shopSleeve #shopSleeveBuy{background:#765136}
+#shopSleeve button:not(.reco-explore-playback button):active,
+#albumDetail .album-actions button:active,#albumDetail .reco-relations button:active,
+#artistBio button:active,#discographyPanel button:not(.album-card):active{background:#805a3e;border-color:#c8a57a}
+#shopSleeve button:focus-visible,#albumDetail button:focus-visible,#artistBio button:focus-visible,#discographyPanel button:focus-visible{outline:2px solid #e6c59b;outline-offset:3px}
+#shopSleeve button:disabled,#albumDetail button:disabled{opacity:.45}
 </style></head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
 <button type="button" class="reco-info-toggle" id="recoInfoToggle" aria-label="Vis informasjon om ReCo" aria-expanded="false" aria-controls="recoInfoPanel">i</button><aside class="reco-info-panel" id="recoInfoPanel" aria-label="Slik fungerer ReCo"><div class="reco-info-head"><h2>Slik fungerer ReCo</h2><button type="button" class="reco-info-close" id="recoInfoClose" aria-label="Lukk informasjon">Lukk</button></div><section class="reco-info-item"><h3>Koble til Spotify</h3><p>Åpne Innstillinger og velg «Koble til Spotify». Du kan også trykke på forsterkeren i lytterommet. Spotify Premium kreves for avspilling.</p></section><section class="reco-info-item"><h3>Åpne platesamlingen</h3><p>I lytterommet trykker du på «Platesamlingen» for å bla gjennom albumene dine og velge en plate.</p></section><section class="reco-info-item"><h3>Gå til platebutikken</h3><p>Velg «Platebutikken» i menyen, eller trykk på nøkkelknippet i lytterommet. Søk etter album med Spotify-kontoen din.</p></section><section class="reco-info-item"><h3>Start en plate</h3><p>Velg et album og trykk «Ta med hjem» eller spillknappen ved coveret. ReCo venter på bekreftelse fra Spotify før lytterommet dimmes.</p></section></aside><button type="button" class="room-entry" id="roomEntry">⌂ Gå til lytterommet</button><div class="shell"><header><div><div class="brand">Re<span>Co</span></div><div class="small">Record Collection</div></div></header>
