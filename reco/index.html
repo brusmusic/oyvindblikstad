@@ -812,7 +812,7 @@ else{action(library.favorites.includes(album.id)?'♥ Fjern favoritt':'♡ Favor
 action('Legg tilbake',()=>panel.classList.add('hidden'),true);
 info.append(heading,by,actions);
 if(saved){const caption=document.createElement('p');caption.className='small';caption.textContent='Hvor vil du ha denne platen? Du kan velge flere rom.';info.append(caption);library.rooms.forEach(room=>{const chip=document.createElement('label');chip.className='room-chip';const cb=document.createElement('input');cb.type='checkbox';cb.checked=(saved.rooms||[]).includes(room);cb.onchange=()=>{saved.rooms=cb.checked?[...new Set([...(saved.rooms||[]),room])]:(saved.rooms||[]).filter(x=>x!==room);saveLibrary();renderLibrary()};chip.append(cb,document.createTextNode(room));info.append(chip)})}
-wrap.append(cover,info);panel.append(wrap);const tracksPanel=document.createElement('div');tracksPanel.className='album-tracklist';panel.append(tracksPanel);const relations=document.createElement('section');panel.append(relations);recoRelationsPage(relations,album);loadAlbumTracks(album,tracksPanel,++detailRequest);focusStage('details',true)}
+wrap.append(cover,info);panel.append(wrap);const tracksPanel=document.createElement('div');tracksPanel.className='album-tracklist';panel.append(tracksPanel);panel.prepend(recoExploreBar);recoExploreRefresh();const relations=document.createElement('section');panel.append(relations);recoRelationsPage(relations,album);loadAlbumTracks(album,tracksPanel,++detailRequest);focusStage('details',true)}
 
 async function loadAlbumTracks(album,container,requestId){
  const heading=document.createElement('h3');heading.textContent='Spor på albumet';const msg=document.createElement('p');msg.className='small';msg.textContent='Henter sporlisten …';container.append(heading,msg);
@@ -1252,7 +1252,7 @@ document.head.append(recoTurntableHotspotStyle);
 function roomScreenIsLocked(){
  return libraryView!=='shop'&&document.body.classList.contains('sleeve-idle')&&$('immersiveRoom').getAttribute('aria-hidden')==='false'&&(roomPlaying||document.body.classList.contains('room-music-playing')||roomScreenPausePending);
 }
-function roomScreenTrackControl(target){return !!target?.closest?.('#immersiveNext,#immersivePrevious')}
+function roomScreenTrackControl(target){return !!target?.closest?.('#immersiveNext,#immersivePrevious,.reco-explore-playback button')}
 async function roomPauseFromScreen(){
  if(roomScreenPausePending||recoRoomTransition)return;
  roomScreenPausePending=true;
@@ -1665,7 +1665,7 @@ let recoExploreTrackState=null,recoExploreBusy=false,recoExploreRefreshId=0;
 function recoExploreTrackUpdate(state){
  recoExploreTrackState=state||null;
  const track=state?.track_window?.current_track;
- const visible=libraryView==='shop'&&!!track&&!!shopPreviewAlbum&&track.album?.id===shopPreviewAlbum.id&&!state.paused;
+ const visible=!!track&&!state.paused&&!recoRoomTransition;
  recoExploreBar.hidden=!visible;
  if(visible){
   recoExploreBar.querySelector('strong').textContent=track.name||'';
@@ -1679,16 +1679,16 @@ async function recoExploreRefresh(){
  try{const state=await player.getCurrentState();if(id===recoExploreRefreshId)recoExploreTrackUpdate(state)}catch(e){if(id===recoExploreRefreshId)recoExploreTrackUpdate(null)}
 }
 async function recoExploreSkip(direction){
- if(recoExploreBusy||recoRoomTransition||!shopPreviewActive||!player||libraryView!=='shop')return;
+ if(recoExploreBusy||recoRoomTransition||!player||!recoExploreTrackState||recoExploreTrackState.paused)return;
  recoExploreBusy=true;recoExploreButtons.forEach(b=>b.disabled=true);
  try{if(direction<0)await player.previousTrack();else await player.nextTrack();await recoExploreRefresh()}
  catch(e){const line=recoExploreBar.querySelector('small');line.textContent='Kunne ikke bytte spor';}
- finally{recoExploreBusy=false;recoExploreButtons.forEach(b=>b.disabled=!shopPreviewActive||!deviceId)}
+ finally{recoExploreBusy=false;recoExploreButtons.forEach(b=>b.disabled=!recoExploreTrackState||recoExploreTrackState.paused||!deviceId)}
 }
 recoExploreButtons[0].onclick=()=>recoExploreSkip(-1);
 recoExploreButtons[1].onclick=()=>recoExploreSkip(1);
 let sleeveGeneration=0;
-async function openShopSleeve(a){const gen=++sleeveGeneration,p=$('shopSleevePages');p.replaceChildren();const pages=Array.from({length:4},()=>document.createElement('section'));p.append(...pages);recoRelationsPage(pages[3],a);const im=document.createElement('img');im.src=a.image;im.alt=a.name;pages[0].append(im);pages[1].textContent=a.name+' · '+a.artist+' · '+a.year;pages[2].textContent=a.artist;$('shopSleeve').classList.remove('hidden');recoExploreRefresh();p.scrollLeft=0;$('shopSleeveListen').dataset.albumId=a.id;$('shopSleeveListen').onclick=()=>shopListen(a);shopRefreshLamp();const buy=$('shopSleeveBuy');majaBindSleeveWish(a);const refresh=()=>{buy.disabled=library.albums.some(x=>x.id===a.id);buy.textContent=buy.disabled?'I samlingen':'Kjøp'};refresh();buy.onclick=()=>{shopTakeHome(a);refresh();majaRefreshSleeveWish(a)};try{const d=await api('albums/'+encodeURIComponent(a.id));if(gen!==sleeveGeneration)return;for(const t of d.tracks?.items||[]){const line=document.createElement('p');line.textContent=t.track_number+'. '+t.name;pages[1].append(line)}if(a.artistId){const artist=await api('artists/'+encodeURIComponent(a.artistId));if(gen!==sleeveGeneration)return;if(artist.images?.[0]){const pic=document.createElement('img');pic.src=artist.images[0].url;pages[2].prepend(pic)}const info=document.createElement('p');info.textContent=(artist.genres||[]).join(' · ');pages[2].append(info)}}catch(e){if(gen===sleeveGeneration){const note=document.createElement('p');note.textContent='Mer informasjon er ikke tilgjengelig akkurat nå.';pages[1].append(note)}}}
+async function openShopSleeve(a){const gen=++sleeveGeneration,p=$('shopSleevePages');p.replaceChildren();p.after(recoExploreBar);const pages=Array.from({length:4},()=>document.createElement('section'));p.append(...pages);recoRelationsPage(pages[3],a);const im=document.createElement('img');im.src=a.image;im.alt=a.name;pages[0].append(im);pages[1].textContent=a.name+' · '+a.artist+' · '+a.year;pages[2].textContent=a.artist;$('shopSleeve').classList.remove('hidden');recoExploreRefresh();p.scrollLeft=0;$('shopSleeveListen').dataset.albumId=a.id;$('shopSleeveListen').onclick=()=>shopListen(a);shopRefreshLamp();const buy=$('shopSleeveBuy');majaBindSleeveWish(a);const refresh=()=>{buy.disabled=library.albums.some(x=>x.id===a.id);buy.textContent=buy.disabled?'I samlingen':'Kjøp'};refresh();buy.onclick=()=>{shopTakeHome(a);refresh();majaRefreshSleeveWish(a)};try{const d=await api('albums/'+encodeURIComponent(a.id));if(gen!==sleeveGeneration)return;for(const t of d.tracks?.items||[]){const line=document.createElement('p');line.textContent=t.track_number+'. '+t.name;pages[1].append(line)}if(a.artistId){const artist=await api('artists/'+encodeURIComponent(a.artistId));if(gen!==sleeveGeneration)return;if(artist.images?.[0]){const pic=document.createElement('img');pic.src=artist.images[0].url;pages[2].prepend(pic)}const info=document.createElement('p');info.textContent=(artist.genres||[]).join(' · ');pages[2].append(info)}}catch(e){if(gen===sleeveGeneration){const note=document.createElement('p');note.textContent='Mer informasjon er ikke tilgjengelig akkurat nå.';pages[1].append(note)}}}
 $('shopSleeveClose').onclick=()=>{++sleeveGeneration;$('shopSleeve').classList.add('hidden')};
 $('shopSleevePrev').onclick=()=>$('shopSleevePages').scrollBy({left:-$('shopSleevePages').clientWidth,behavior:'smooth'});
 $('shopSleeveNext').onclick=()=>$('shopSleevePages').scrollBy({left:$('shopSleevePages').clientWidth,behavior:'smooth'});
