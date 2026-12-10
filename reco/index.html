@@ -1563,14 +1563,16 @@ function recoMB(path,params={}){
  const task=recoMBQueue.catch(()=>{}).then(async()=>{
   await new Promise(resolve=>setTimeout(resolve,Math.max(0,1150-(Date.now()-recoMBLast))));
   recoMBLast=Date.now();
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
-  try{
-   const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});
-   if(!res.ok)throw Error('MusicBrainz: '+res.status);
-   const data=await res.json();
-   try{localStorage.setItem('reco_mb:'+url,JSON.stringify({at:Date.now(),data}))}catch(e){}
-   return data;
-  }finally{clearTimeout(timer)}
+  for(let attempt=0;attempt<2;attempt++){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+   try{
+    const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'},credentials:'omit'});
+    if(!res.ok){if(attempt===0&&[429,502,503,504].includes(res.status)){const retry=Number(res.headers.get('Retry-After'));if(retry>15)throw Error('MusicBrainz ber oss vente før neste oppslag (HTTP '+res.status+').');await new Promise(resolve=>setTimeout(resolve,Math.max(2500,(retry||0)*1000)));recoMBLast=Date.now();continue}throw Error('HTTP '+res.status+' ved '+(path.includes('/')?'henting av relasjoner':'albumsøk'))}
+    const data=await res.json();
+    try{localStorage.setItem('reco_mb:'+url,JSON.stringify({at:Date.now(),data}))}catch(e){}
+    return data;
+   }catch(e){if(e.name==='AbortError'||e instanceof TypeError){if(attempt===0){await new Promise(resolve=>setTimeout(resolve,2500));recoMBLast=Date.now();continue}throw Error(e.name==='AbortError'?'MusicBrainz svarte ikke innen tidsfristen.':'Nettleseren fikk ikke kontakt med MusicBrainz (nettverk eller tilgangsbegrensning).')}throw e}finally{clearTimeout(timer)}
+  }
  });
  recoMBQueue=task.catch(()=>{});recoMBCache.set(url,task);
  task.catch(()=>recoMBCache.delete(url));return task;
@@ -1587,7 +1589,7 @@ async function recoMBAlbum(a){
  try{if(auth){const d=await api('albums/'+encodeURIComponent(a.id));barcode=d.external_ids?.upc||d.external_ids?.ean||'';trackCount=d.total_tracks||0}}catch(e){}
  let candidates=[];
  if(barcode&&/^\d+$/.test(barcode)){
-  const d=await recoMB('release',{query:'barcode:'+barcode,limit:'15'});candidates=d.releases||[];
+  try{const d=await recoMB('release',{query:'barcode:'+barcode,limit:'15'});candidates=d.releases||[]}catch(e){if(!/HTTP 400/.test(e.message))throw e}
  }
  const titleMatch=r=>recoMBNorm(r.title)===recoMBNorm(a.name)&&recoMBArtistMatch(r,a);
  if(!candidates.some(titleMatch)){
