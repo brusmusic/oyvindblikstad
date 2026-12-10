@@ -726,7 +726,7 @@ function shopRenderResults(){
  $('shopWishlistCount').textContent=shopWishlist.length;
 }
 function shopListen(album){
- if(recoRoomTransition||shopPreviewTask)return;
+ if(recoRoomTransition||shopPreviewTask||shopDeckStopping)return;
  recoActivateAudio().catch(()=>{});
  shopPreviewTask=shopListenInternal(album).finally(()=>{shopPreviewTask=null;shopRefreshLamp();recoExploreRefresh()});return shopPreviewTask;
 }
@@ -1806,7 +1806,7 @@ shopLamp.id='recoShopLamp';shopLamp.setAttribute('pointer-events','none');
 shopLamp.innerHTML='<ellipse class="shop-lamp-glow" cx="366" cy="568" rx="92" ry="85" fill="url(#recoShopLampGlow)"/><ellipse class="shop-lamp-glow" cx="366" cy="561" rx="42" ry="9" fill="#ffe0a3" opacity=".85"/><g class="shop-lamp-off"><ellipse cx="366" cy="561" rx="45" ry="12" fill="url(#recoShopLampDim)" clip-path="url(#recoShopLampOffClip)"/><ellipse cx="366" cy="568" rx="43" ry="4" fill="#201a15" opacity=".32"/></g>';
 shopSvg.insertBefore(shopLamp,$('shopMajaAvatar'));
 const shopDeckHit=document.createElementNS(shopDeckNS,'path');
-shopDeckHit.id='shopDeckHit';shopDeckHit.setAttribute('d','M331 591 L535 591 L542 674 L331 674 Z');shopDeckHit.setAttribute('fill','transparent');shopDeckHit.setAttribute('role','button');shopDeckHit.setAttribute('tabindex','0');shopDeckHit.setAttribute('aria-label','Stopp prøvelytting');
+shopDeckHit.id='shopDeckHit';shopDeckHit.setAttribute('d','M318 580 L550 580 L558 690 L318 690 Z');shopDeckHit.setAttribute('fill','transparent');shopDeckHit.setAttribute('role','button');shopDeckHit.setAttribute('tabindex','0');shopDeckHit.setAttribute('aria-label','Stopp prøvelytting');
 shopSvg.append(shopDeckHit);
 const shopDeckStyle=document.createElement('style');shopDeckStyle.textContent=`
 #recoShopLamp .shop-lamp-off,#recoShopLamp .shop-lamp-glow{transition:opacity .32s ease}
@@ -1820,20 +1820,33 @@ function shopRefreshLamp(){
  const sleeve=$('shopSleeveListen');if(sleeve&&sleeve.dataset.albumId)sleeve.textContent=shopPreviewActive&&shopPreviewAlbum?.id===sleeve.dataset.albumId?'Stopp':'Lytt';
 }
 function shopSyncPreviewState(state){
- if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||!shopPreviewAlbum)return;
- const id=state.track_window?.current_track?.album?.id;
- const active=!!id&&!state.paused&&id===shopPreviewAlbum.id;
+ if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||shopDeckStopping)return;
+ const track=state.track_window?.current_track;
+ if(!state.paused&&track?.album?.id&&!shopPreviewAlbum)shopPreviewAlbum=cleanAlbum(track.album);
+ const active=!!track&&!state.paused;
  if(active!==shopPreviewActive){shopPreviewActive=active;shopRenderResults()}shopRefreshLamp();
 }
+let shopDeckStopping=false;
 async function shopStopAtDeck(){
- if(recoRoomTransition||libraryView!=='shop')return;
- if(shopPreviewTask)await shopPreviewTask;
- if(!shopPreviewActive||!shopPreviewAlbum)return;
- await shopListen(shopPreviewAlbum);
+ if(recoRoomTransition||libraryView!=='shop'||shopDeckStopping)return;
+ shopDeckStopping=true;
+ try{
+  if(shopPreviewTask)await shopPreviewTask;
+  if(recoRoomTransition||libraryView!=='shop')return;
+  let paused=false,lastError=null;
+  if(player){try{await player.pause();paused=true}catch(e){lastError=e}}
+  if(auth&&deviceId&&!paused){try{await api('me/player/pause?device_id='+encodeURIComponent(deviceId),{method:'PUT'});paused=true}catch(e){lastError=e}}
+  if(!paused)throw lastError||Error('Spotify-spilleren er ikke klar.');
+  const state=await player?.getCurrentState().catch(()=>null);
+  if(state&&!state.paused){if(auth&&deviceId)await api('me/player/pause?device_id='+encodeURIComponent(deviceId),{method:'PUT'});else await player.pause()}
+  shopPreviewActive=false;shopPreviewAlbum=null;shopRefreshLamp();recoExploreTrackUpdate(null);shopRenderResults();
+  $('shopPreviewStatus').textContent='Forhåndslytting stoppet.';
+ }catch(e){$('shopPreviewStatus').textContent='Kunne ikke stoppe: '+e.message}
+ finally{shopDeckStopping=false}
 }
 shopBindHit(shopDeckHit,shopStopAtDeck);shopRefreshLamp();
 let shopLampReconcileBusy=false;
-setInterval(async()=>{if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||!shopPreviewAlbum||!player||shopLampReconcileBusy)return;shopLampReconcileBusy=true;const expected=shopPreviewAlbum;try{const state=await player.getCurrentState();if(libraryView==='shop'&&!recoRoomTransition&&!shopPreviewTask&&shopPreviewAlbum===expected){if(state)shopSyncPreviewState(state);else if(shopPreviewActive){shopPreviewActive=false;shopRefreshLamp();shopRenderResults()}}}catch{}finally{shopLampReconcileBusy=false}},1200);
+setInterval(async()=>{if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||shopDeckStopping||!player||shopLampReconcileBusy)return;shopLampReconcileBusy=true;const expected=shopPreviewAlbum;try{const state=await player.getCurrentState();if(libraryView==='shop'&&!recoRoomTransition&&!shopPreviewTask&&!shopDeckStopping&&shopPreviewAlbum===expected&&state){shopSyncPreviewState(state)}}catch{}finally{shopLampReconcileBusy=false}},1200);
 
 shopBindHit($('shopMajaAvatar'),()=>{const open=$('spotifyTips').classList.contains('hidden');shopCloseOverlays();if(open){$('spotifyTips').classList.remove('hidden');$('tipsStatus').textContent='Hva kan jeg hjelpe deg med?';}});
 for(const id of ['shopSearchArea','spotifyTips']){const b=document.createElement('button');b.type='button';b.className='shop-overlay-close';b.textContent='×';b.setAttribute('aria-label','Lukk');b.onclick=shopCloseOverlays;$(id).prepend(b);shopScene.append($(id))}
@@ -1897,6 +1910,7 @@ function shopApplyDailyAvatar(){
  if(a===shopDailyAvatars[2]||a===shopDailyAvatars[3])svg.append(im);
  else svg.insertBefore(im,$('shopShelfHits'));
  im.style.pointerEvents='visiblePainted';
+ svg.append(shopDeckHit);
 }
 shopApplyDailyAvatar();
 
