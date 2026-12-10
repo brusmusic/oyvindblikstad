@@ -1814,7 +1814,19 @@ const shopDeckStyle=document.createElement('style');shopDeckStyle.textContent=`
 #recoShopLamp[data-playing="true"] .shop-lamp-off{opacity:0}#recoShopLamp[data-playing="true"] .shop-lamp-glow{opacity:1}
 #recoShopScene[data-debug] #shopDeckHit{fill:#ffb43c33;stroke:#ffb43c}
 `;document.head.append(shopDeckStyle);
+function shopRefreshNowPlaying(){
+ const board=$('recoShopNowPlaying');if(!board)return;
+ const album=shopPreviewAlbum;
+ const active=libraryView==='shop'&&!!album&&shopPreviewActive;
+ board.hidden=!active;
+ if(!active)return;
+ const cover=board.querySelector('img'),title=board.querySelector('.reco-board-title'),artist=board.querySelector('.reco-board-artist');
+ if(cover.getAttribute('src')!==(album.image||null)){if(album.image)cover.src=album.image;else cover.removeAttribute('src')}
+ cover.hidden=!album.image;title.textContent=album.name||'';artist.textContent=album.artist||'';
+ board.setAttribute('aria-label','Åpne platen som spilles: '+album.name+' – '+album.artist);
+}
 function shopRefreshLamp(){
+ shopRefreshNowPlaying();
  const lamp=$('recoShopLamp');if(lamp)lamp.dataset.playing=String(libraryView==='shop'&&shopPreviewActive);
  const hit=$('shopDeckHit');if(hit)hit.setAttribute('aria-label',shopPreviewActive?'Stopp prøvelytting':'Platespiller i platebutikken');
  const sleeve=$('shopSleeveListen');if(sleeve&&sleeve.dataset.albumId)sleeve.textContent=shopPreviewActive&&shopPreviewAlbum?.id===sleeve.dataset.albumId?'Stopp':'Lytt';
@@ -1822,7 +1834,7 @@ function shopRefreshLamp(){
 function shopSyncPreviewState(state){
  if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||shopDeckStopping)return;
  const track=state.track_window?.current_track;
- if(!state.paused&&track?.album?.id&&!shopPreviewAlbum)shopPreviewAlbum=cleanAlbum(track.album);
+ if(!state.paused&&track?.album?.id&&(!shopPreviewAlbum||shopPreviewAlbum.id!==track.album.id))shopPreviewAlbum=cleanAlbum(track.album);
  const active=!!track&&!state.paused;
  if(active!==shopPreviewActive){shopPreviewActive=active;shopRenderResults()}shopRefreshLamp();
 }
@@ -1844,6 +1856,22 @@ async function shopStopAtDeck(){
  }catch(e){$('shopPreviewStatus').textContent='Kunne ikke stoppe: '+e.message}
  finally{shopDeckStopping=false}
 }
+const shopNowPlaying=document.createElement('button');
+shopNowPlaying.type='button';shopNowPlaying.id='recoShopNowPlaying';shopNowPlaying.hidden=true;
+shopNowPlaying.innerHTML='<span class="reco-board-heading">NOW PLAYING</span><img alt=""><span class="reco-board-title"></span><span class="reco-board-artist"></span>';
+shopNowPlaying.onclick=()=>{const a=shopPreviewAlbum;if(!a||!shopPreviewActive)return;shopCloseOverlays();openShopSleeve(a)};
+shopScene.append(shopNowPlaying);
+const shopNowStyle=document.createElement('style');
+shopNowStyle.textContent=`
+#recoShopNowPlaying{position:absolute;z-index:5;left:83%;top:28.2%;width:13.2%;height:12.4%;padding:3% 0.5% 0.5%;background:transparent;border:0;border-radius:0;box-shadow:none;color:#e8d9c3;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:3%;font-family:Georgia,serif;line-height:1.12;text-align:center;overflow:hidden;cursor:pointer}
+#recoShopNowPlaying[hidden]{display:none!important}
+#recoShopNowPlaying:hover,#recoShopNowPlaying:active{background:transparent;box-shadow:none}
+#recoShopNowPlaying:focus-visible{outline:1px solid #e8d9c3}
+#recoShopNowPlaying .reco-board-heading{font-size:clamp(5px,1.65vw,12px);letter-spacing:.055em;white-space:nowrap}
+#recoShopNowPlaying img{width:72%;aspect-ratio:1;object-fit:contain;max-height:47%;filter:brightness(.92)}
+#recoShopNowPlaying .reco-board-title,#recoShopNowPlaying .reco-board-artist{font-size:clamp(5px,1.5vw,11px);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#recoShopNowPlaying .reco-board-artist{opacity:.8;-webkit-line-clamp:1}
+`;document.head.append(shopNowStyle);
 shopBindHit(shopDeckHit,shopStopAtDeck);shopRefreshLamp();
 let shopLampReconcileBusy=false;
 setInterval(async()=>{if(libraryView!=='shop'||recoRoomTransition||shopPreviewTask||shopDeckStopping||!player||shopLampReconcileBusy)return;shopLampReconcileBusy=true;const expected=shopPreviewAlbum;try{const state=await player.getCurrentState();if(libraryView==='shop'&&!recoRoomTransition&&!shopPreviewTask&&!shopDeckStopping&&shopPreviewAlbum===expected&&state){shopSyncPreviewState(state)}}catch{}finally{shopLampReconcileBusy=false}},1200);
