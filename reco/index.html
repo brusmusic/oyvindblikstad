@@ -342,9 +342,12 @@ body.spotify-connected .room-spotify-hotspot:after{background:#f9d6a0;box-shadow
 .room-library-item img{max-height:145px!important}
 .room-shop-keys{display:none!important}
 /* Shoes at the edge of the carpet: a familiar way to leave the room. */
-#immersiveRoom #roomShopKeys{display:block!important;position:absolute;left:60%;bottom:0;top:auto;right:auto;width:17%;height:2.8%;z-index:8;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;cursor:pointer;transition:filter 2.5s ease}
+#immersiveRoom #roomShopKeys{display:block!important;position:absolute;left:65%;bottom:0;top:auto;right:auto;width:17%;height:2.8%;z-index:8;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;cursor:pointer;transition:filter 2.5s ease}
 #roomShopKeys img{display:block;position:absolute;left:50%;top:0;width:270%;max-width:none;height:auto;pointer-events:none;transform:translate(-50%,-38%);transform-origin:center top}
 #roomShopKeys:active{transform:none;opacity:.86}
+#immersiveRoom #roomShopKeys.reco-shoe-peek{animation:recoShoePeek 2.4s ease-in-out both}
+@keyframes recoShoePeek{0%,100%{height:2.8%}32%,58%{height:8%}}
+@media(prefers-reduced-motion:reduce){#immersiveRoom #roomShopKeys.reco-shoe-peek{animation:none}}
 body.room-music-playing #roomShopKeys{filter:brightness(.55)}
 #roomShopKeys:focus-visible{outline:2px solid #eacb9b;outline-offset:-3px}
 
@@ -1132,10 +1135,23 @@ $('immersiveRoom').addEventListener('touchstart',e=>{ambientTouchX=e.touches[0]?
 $('immersiveRoom').addEventListener('touchend',e=>{if(ambientTouchX===null)return;const delta=(e.changedTouches[0]?.clientX??ambientTouchX)-ambientTouchX;ambientTouchX=null;/* Window/fireplace room locked during playback flow development. */},{passive:true});
 
 
+let recoShoeHintPlayed=false,recoShoeHintTimer;
+function scheduleRecoShoeHint(){
+ if(recoShoeHintPlayed)return;
+ clearTimeout(recoShoeHintTimer);
+ recoShoeHintTimer=setTimeout(()=>{
+  if(recoShoeHintPlayed||document.querySelector('.reco-welcome.is-open')||!document.body.classList.contains('sleeve-idle')||$('immersiveRoom').getAttribute('aria-hidden')!=='false'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  recoShoeHintPlayed=true;
+  const shoes=$('roomShopKeys');
+  shoes.classList.add('reco-shoe-peek');
+  setTimeout(()=>shoes.classList.remove('reco-shoe-peek'),2500);
+ },700);
+}
 function openRoomHome(){
  document.body.classList.add('sleeve-idle');
  $('immersiveRoom').setAttribute('aria-hidden','false');
  clearTimeout(sleeveTimer);
+ scheduleRecoShoeHint();
 }
 /* Turntable handler is defined by roomToggleTurntable below. */
 
@@ -2132,7 +2148,7 @@ token=async function(){
  catch(error){markSpotifyDisconnected();throw error}
 };
 const recoWelcome=$('recoWelcome');
-function closeRecoWelcome(hideNextTime=false){recoWelcome.classList.remove('is-open');if(hideNextTime){try{localStorage.setItem('reco_welcome_hidden_v1','1')}catch(e){}}}
+function closeRecoWelcome(hideNextTime=false){recoWelcome.classList.remove('is-open');scheduleRecoShoeHint();if(hideNextTime){try{localStorage.setItem('reco_welcome_hidden_v1','1')}catch(e){}}}
 $('recoWelcomeContinue').onclick=()=>closeRecoWelcome();
 $('recoWelcomeHideNextTime').onclick=()=>closeRecoWelcome(true);
 try{if(localStorage.getItem('reco_welcome_hidden_v1')!=='1'){recoWelcome.classList.add('is-open');$('recoWelcomeContinue').focus()}}catch(e){recoWelcome.classList.add('is-open')}
