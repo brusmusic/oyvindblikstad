@@ -342,7 +342,7 @@ body.spotify-connected .room-spotify-hotspot:after{background:#f9d6a0;box-shadow
 .room-library-item img{max-height:145px!important}
 .room-shop-keys{display:none!important}
 /* Shoes at the edge of the carpet: a familiar way to leave the room. */
-#immersiveRoom #roomShopKeys{display:block!important;position:absolute;left:66%;bottom:0;top:auto;right:auto;width:21%;height:5%;z-index:8;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;cursor:pointer;transition:filter 2.5s ease}
+#immersiveRoom #roomShopKeys{display:block!important;position:absolute;left:60%;bottom:0;top:auto;right:auto;width:17%;height:2.8%;z-index:8;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;cursor:pointer;transition:filter 2.5s ease}
 #roomShopKeys img{display:block;position:absolute;left:50%;top:0;width:270%;max-width:none;height:auto;pointer-events:none;transform:translate(-50%,-38%);transform-origin:center top}
 #roomShopKeys:active{transform:none;opacity:.86}
 body.room-music-playing #roomShopKeys{filter:brightness(.55)}
@@ -1472,7 +1472,7 @@ const recoGuide=recoMakeGuide('recoRoomGuide','Trykkflater i lytterommet');
 const recoShopGuide=recoMakeGuide('recoShopGuide','Trykkflater i platebutikken');
 function recoGuideLabel(g,label){const el=document.createElement('span');el.textContent=label;g.append(el);return el}
 const recoGuideTargets=[['immersiveCoverToggle','Play / pause',.64],['immersiveTurntable','Play',.38],['roomSpotifyHotspot','Connection',.12],['roomRecordShelf','Platesamling',.43],['roomShopKeys','Platebutikk',.62]].map(([id,label,depth])=>({id,depth,el:recoGuideLabel(recoGuide,label)}));
-const recoShopGuideTargets=[['Snakk med Maja',700,510],['Stopp prøvelytting',435,630],['Bla i plater',260,960],['Finn en plate',900,1040],['Lytterommet',690,1410]].map(([label,x,y])=>({x,y,el:recoGuideLabel(recoShopGuide,label)}));
+const recoShopGuideTargets=[['Snakk med Maja',700,510],['Stopp prøvelytting',435,630],['Bla i plater',260,960],['Finn en plate',900,1040],['Lytterommet',668,1470]].map(([label,x,y])=>({x,y,el:recoGuideLabel(recoShopGuide,label)}));
 recoGuideScene.append(recoGuide);
 function recoGuideIsHome(){return document.body.classList.contains('sleeve-idle')&&$('immersiveRoom').getAttribute('aria-hidden')==='false'}
 function recoGuideIsShop(){return libraryView==='shop'&&!$('shopPanel').classList.contains('hidden')&&!!$('recoShopScene')}
@@ -1763,7 +1763,7 @@ $('shopStaffPortrait').onclick=()=>clerkHelp.click();$('shopStaffPortrait').tabI
 /* ReCo immersive record shop v1 — image coordinates 1024 × 1536. */
 const shopScene=document.createElement('div');
 shopScene.id='recoShopScene';
-shopScene.innerHTML='<svg viewBox="0 0 1024 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Platebutikken"><image href="reco_store.png" width="1024" height="1536"/><image id="shopMajaAvatar" href="Shop_clerk2_behind_desk.png" x="476" y="379" width="450" height="300" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Snakk med Maja"/><g id="shopShelfHits" fill="transparent" stroke="transparent"><path d="M0 740 L320 720 L645 722 L704 880 L695 1265 L455 1536 L0 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/><path d="M802 897 L833 782 L1024 725 L1024 1536 L801 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/></g><g id="shopPerspectiveCovers"></g><path id="shopExitHit" d="M701 1080 L800 1080 L799 1536 L552 1536 Z" fill="transparent" tabindex="0" role="button" aria-label="Tilbake til lytterommet"/></svg>';
+shopScene.innerHTML='<svg viewBox="0 0 1024 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Platebutikken"><image href="reco_store.png" width="1024" height="1536"/><image id="shopMajaAvatar" href="Shop_clerk2_behind_desk.png" x="476" y="379" width="450" height="300" preserveAspectRatio="xMidYMax meet" role="button" tabindex="0" aria-label="Snakk med Maja"/><g id="shopShelfHits" fill="transparent" stroke="transparent"><path d="M0 740 L320 720 L645 722 L704 880 L695 1265 L455 1536 L0 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/><path d="M802 897 L833 782 L1024 725 L1024 1536 L801 1536 Z" tabindex="0" role="button" aria-label="Søk etter plater"/></g><g id="shopPerspectiveCovers"></g><image href="shoes_exit01.PNG" x="393" y="1395" width="550" height="183.33" pointer-events="none"/><path id="shopExitHit" d="M560 1460 L775 1460 L775 1536 L560 1536 Z" fill="transparent" tabindex="0" role="button" aria-label="Tilbake til lytterommet"/></svg>';
 $('shopPanel').prepend(shopScene);
 const shopStyle=document.createElement('style');
 shopStyle.textContent=`
