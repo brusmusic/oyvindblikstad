@@ -512,9 +512,16 @@ body[data-focus="shop"] #shopPanel .shop-wishlist-bar{display:none}
 #artistBio button:active,#discographyPanel button:not(.album-card):active{background:#805a3e;border-color:#c8a57a}
 #shopSleeve button:focus-visible,#albumDetail button:focus-visible,#artistBio button:focus-visible,#discographyPanel button:focus-visible{outline:2px solid #e6c59b;outline-offset:3px}
 #shopSleeve button:disabled,#albumDetail button:disabled{opacity:.45}
-</style></head>
+</style><style id="reco-room-guide-style">
+.reco-room-guide{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden}
+.reco-room-guide[hidden]{display:none!important}
+.reco-room-guide span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;padding:5px 9px;border-radius:7px;background:#ead9c2f5;color:#39291e;font:500 12px/1.25 system-ui,sans-serif;box-shadow:0 2px 9px #0005;letter-spacing:.01em}
+.reco-room-guide span:after{content:"";position:absolute;left:50%;top:100%;height:9px;width:1px;background:#ead9c2}
+.immersive-scene:has(.room-library-overlay.is-open) .reco-room-guide,.immersive-scene:has(.room-spotify-panel.is-open) .reco-room-guide{display:none}
+</style>
+</head>
 <body><div class="reco-welcome" id="recoWelcome" role="dialog" aria-modal="true" aria-labelledby="recoWelcomeTitle" aria-describedby="recoWelcomeMessage"><section class="reco-welcome-card"><div class="reco-welcome-brand">ReCo · Record Collection</div><h1 id="recoWelcomeTitle">Welcome to ReCo</h1><p class="reco-welcome-message" id="recoWelcomeMessage">Collect your favourite records, and play them. Just music, no text, lyrics, and other distractions. Music sounds best when its heard</p><div class="reco-welcome-actions"><button type="button" class="secondary" id="recoWelcomeContinue">Continue</button><button type="button" id="recoWelcomeHideNextTime">Hide next time</button></div></section></div>
-<button type="button" class="reco-info-toggle" id="recoInfoToggle" aria-label="Vis informasjon om ReCo" aria-expanded="false" aria-controls="recoInfoPanel">i</button><aside class="reco-info-panel" id="recoInfoPanel" aria-label="Slik fungerer ReCo"><div class="reco-info-head"><h2>Slik fungerer ReCo</h2><button type="button" class="reco-info-close" id="recoInfoClose" aria-label="Lukk informasjon">Lukk</button></div><section class="reco-info-item"><h3>Koble til Spotify</h3><p>Åpne Innstillinger og velg «Koble til Spotify». Du kan også trykke på forsterkeren i lytterommet. Spotify Premium kreves for avspilling.</p></section><section class="reco-info-item"><h3>Åpne platesamlingen</h3><p>I lytterommet trykker du på «Platesamlingen» for å bla gjennom albumene dine og velge en plate.</p></section><section class="reco-info-item"><h3>Gå til platebutikken</h3><p>Velg «Platebutikken» i menyen, eller trykk på nøkkelknippet i lytterommet. Søk etter album med Spotify-kontoen din.</p></section><section class="reco-info-item"><h3>Start en plate</h3><p>Velg et album og trykk «Ta med hjem» eller spillknappen ved coveret. ReCo venter på bekreftelse fra Spotify før lytterommet dimmes.</p></section></aside><button type="button" class="room-entry" id="roomEntry">⌂ Gå til lytterommet</button><div class="shell"><header><div><div class="brand">Re<span>Co</span></div><div class="small">Record Collection</div></div></header>
+<button type="button" class="reco-info-toggle" id="recoInfoToggle" aria-label="Vis informasjon om ReCo" aria-expanded="false" aria-controls="recoInfoPanel recoRoomGuide">i</button><aside class="reco-info-panel" id="recoInfoPanel" aria-label="Slik fungerer ReCo"><div class="reco-info-head"><h2>Slik fungerer ReCo</h2><button type="button" class="reco-info-close" id="recoInfoClose" aria-label="Lukk informasjon">Lukk</button></div><section class="reco-info-item"><h3>Koble til Spotify</h3><p>Åpne Innstillinger og velg «Koble til Spotify». Du kan også trykke på forsterkeren i lytterommet. Spotify Premium kreves for avspilling.</p></section><section class="reco-info-item"><h3>Åpne platesamlingen</h3><p>I lytterommet trykker du på «Platesamlingen» for å bla gjennom albumene dine og velge en plate.</p></section><section class="reco-info-item"><h3>Gå til platebutikken</h3><p>Velg «Platebutikken» i menyen, eller trykk på nøkkelknippet i lytterommet. Søk etter album med Spotify-kontoen din.</p></section><section class="reco-info-item"><h3>Start en plate</h3><p>Velg et album og trykk «Ta med hjem» eller spillknappen ved coveret. ReCo venter på bekreftelse fra Spotify før lytterommet dimmes.</p></section></aside><button type="button" class="room-entry" id="roomEntry">⌂ Gå til lytterommet</button><div class="shell"><header><div><div class="brand">Re<span>Co</span></div><div class="small">Record Collection</div></div></header>
 <div id="shopSleeve" class="hidden" role="dialog" aria-label="Platevisning"><div id="shopSleevePages"></div><div class="row" style="justify-content:center"><button id="shopSleevePrev">‹</button><span>Cover · Album · Artist · Relasjoner</span><button id="shopSleeveNext">›</button></div><div class="row reco-sleeve-actions"><button id="shopSleeveListen">Lytt</button><button id="shopSleeveBuy">Kjøp</button><button id="shopSleeveClose" type="button">Lukk ×</button></div></div><main>
 <section id="personal" aria-label="Min musikksamling">
 <div class="personal-hero"><h1>Mine plater</h1></div>
@@ -1281,7 +1288,7 @@ document.head.append(recoTurntableHotspotStyle);
 function roomScreenIsLocked(){
  return libraryView!=='shop'&&document.body.classList.contains('sleeve-idle')&&$('immersiveRoom').getAttribute('aria-hidden')==='false'&&(roomPlaying||document.body.classList.contains('room-music-playing')||roomScreenPausePending);
 }
-function roomScreenTrackControl(target){return !!target?.closest?.('#immersiveNext,#immersivePrevious,.reco-explore-playback button')}
+function roomScreenTrackControl(target){return !!target?.closest?.('#immersiveNext,#immersivePrevious,.reco-explore-playback button,#recoInfoToggle')}
 async function roomPauseFromScreen(){
  if(roomScreenPausePending||recoRoomTransition)return;
  roomScreenPausePending=true;
@@ -1454,11 +1461,20 @@ function roomSpotifyRefresh(){
 $('roomSpotifyHotspot').onclick=e=>{e.stopPropagation();roomSpotifyRefresh();$('roomSpotifyPanel').classList.add('is-open')};
 $('roomSpotifyConnect').onclick=()=>{if(!auth)$('login').click()};
 $('roomSpotifyClose').onclick=()=>$('roomSpotifyPanel').classList.remove('is-open');
-function closeRecoInfo(){const panel=$('recoInfoPanel'),toggle=$('recoInfoToggle');panel.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}
-$('recoInfoToggle').onclick=e=>{e.stopPropagation();const panel=$('recoInfoPanel'),toggle=$('recoInfoToggle');const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',String(open))};
+const recoGuideScene=document.querySelector('.immersive-scene');
+const recoGuide=document.createElement('div');recoGuide.id='recoRoomGuide';recoGuide.className='reco-room-guide';recoGuide.hidden=true;recoGuide.setAttribute('role','group');recoGuide.setAttribute('aria-label','Trykkflater i lytterommet');
+const recoGuideTargets=[['immersiveCoverToggle','Play / pause'],['immersiveTurntable','Play'],['roomSpotifyHotspot','Connection'],['roomRecordShelf','Platesamling'],['roomShopKeys','Platebutikk']].map(([id,label])=>{const el=document.createElement('span');el.textContent=label;recoGuide.append(el);return {id,el}});
+recoGuideScene.append(recoGuide);
+function recoGuideIsHome(){return document.body.classList.contains('sleeve-idle')&&$('immersiveRoom').getAttribute('aria-hidden')==='false'}
+function recoGuideLayout(){if(recoGuide.hidden||!recoGuideIsHome())return;const scene=recoGuideScene.getBoundingClientRect();if(!scene.width)return;for(const {id,el} of recoGuideTargets){const b=$(id).getBoundingClientRect();el.hidden=!b.width||!b.height;if(el.hidden)continue;const half=el.offsetWidth/2+5;el.style.left=Math.max(half,Math.min(scene.width-half,b.left-scene.left+b.width/2))+'px';el.style.top=Math.max(35,b.top-scene.top-10)+'px'}}
+function closeRecoInfo(){$('recoInfoPanel').classList.remove('is-open');recoGuide.hidden=true;$('recoInfoToggle').setAttribute('aria-expanded','false')}
+$('recoInfoToggle').onclick=e=>{e.stopPropagation();const toggle=$('recoInfoToggle');if(toggle.getAttribute('aria-expanded')==='true'){closeRecoInfo();return}if(recoGuideIsHome()){recoGuide.hidden=false;recoGuideLayout()}else{$('recoInfoPanel').classList.add('is-open')}toggle.setAttribute('aria-expanded','true')};
 $('recoInfoClose').onclick=closeRecoInfo;
-document.addEventListener('pointerdown',e=>{if(!$('recoInfoPanel').contains(e.target)&&e.target!==$('recoInfoToggle'))closeRecoInfo()});
+document.addEventListener('pointerdown',e=>{if($('recoInfoPanel').classList.contains('is-open')&&!$('recoInfoPanel').contains(e.target)&&e.target!==$('recoInfoToggle'))closeRecoInfo()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRecoInfo()});
+window.addEventListener('resize',recoGuideLayout);
+new MutationObserver(()=>{if(!recoGuideIsHome()&&!recoGuide.hidden)closeRecoInfo();else recoGuideLayout()}).observe($('immersiveRoom'),{attributes:true,attributeFilter:['aria-hidden']});
+new MutationObserver(()=>{if(!recoGuideIsHome()&&!recoGuide.hidden)closeRecoInfo();else recoGuideLayout()}).observe(document.body,{attributes:true,attributeFilter:['class']});
 
 focusStage('collection');
 
