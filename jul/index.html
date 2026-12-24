@@ -1,0 +1,75 @@
+<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NU · Jul</title><meta name="robots" content="noindex"><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#234b3f,#081e1c 68%);color:#fff3da;font:15px system-ui;text-align:center}main{margin:auto;max-width:480px;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:22px 12px}header{font:500 46px system-ui;letter-spacing:-6px}span,.star{color:#ffd99d}.star{font:50px Georgia;text-shadow:0 0 20px #ffc873}.star:after{content:'';display:block;height:6vh;width:1px;background:#dfbf88;margin:-8px auto -4vh}#toggle{margin:3vh auto 0;cursor:pointer;width:min(59vw,32vh,265px);aspect-ratio:1;border-radius:50%;color:inherit;border:1px solid #ffddac99;background:radial-gradient(circle at 35% 22%,#e6745d,#a73635 47%,#55191e 85%);box-shadow:0 0 0 9px #ffc4840a,0 0 0 10px #ffc48444,0 22px 50px #00171488;font:italic clamp(32px,6vh,56px) Georgia}#toggle[aria-pressed=true]{background:radial-gradient(circle at 30% 20%,#fff4c7,#ffc277 60%,#bb6439);color:#57221a;box-shadow:0 0 90px #ffb44270}p{min-height:22px;margin:12px 0;color:#ffdfad}footer{display:grid;width:100%;grid-template-columns:1fr 1fr;font-size:clamp(12px,3.5vw,15px)}footer div+div{border-left:1px solid #ffeacc44}strong{display:block;font:38px Georgia;margin-top:10px}small{font-size:10px;letter-spacing:3px;color:#b0c6b9}
+nav{display:flex;gap:4px;padding:4px;border:1px solid #fff3;border-radius:32px}
+button{cursor:pointer;font:inherit;color:inherit;background:none;border:0;border-radius:28px;min-height:44px;padding:0 16px}
+nav [aria-pressed=true]{background:#ffdfad;color:#10241e}
+#beats{border:1px solid #ffffff40;margin:12px}
+#beats:before{content:"";display:inline-block;border-radius:50%;background:#aaa;width:8px;height:8px;margin-right:10px}
+#beats[aria-pressed=true]:before{background:#ffdfad;box-shadow:0 0 10px #ffc580}
+@media(max-width:350px){nav button{padding:0 10px}}
+</style>
+<main><header>nu<span>.</span></header><div class="star" aria-hidden="true">✧</div>
+<button id="toggle" aria-pressed="false">Jul på</button>
+<p role="status" id="msg">Musikken kommer snart.</p>
+<nav aria-label="Sjanger"><button data-id="lofi" aria-pressed="true">Lo-fi</button><button data-id="bal" aria-pressed="false">Balearic</button><button data-id="chill" aria-pressed="false">Chillstep</button></nav>
+<button id="beats" aria-pressed="true">Beats på</button>
+<small>ØYVIND BLIKSTAD</small></main>
+<script>(()=>{const catalog={lofi:[],bal:[],chill:[]};
+const el=id=>document.getElementById(id),toggle=el('toggle'),beats=el('beats'),msg=el('msg');
+let a,noise,channels,beds,liteAudio=false,drums,master,mode='lofi',enabled=true,timer,run=0;
+function draw(){
+ toggle.textContent=a?'Jul av':'Jul på';toggle.setAttribute('aria-pressed',String(!!a));
+ beats.textContent=enabled?'Beats på':'Beats av';beats.setAttribute('aria-pressed',String(enabled));
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.id)));
+}
+function stop(){
+ run++;clearInterval(timer);const old=a;a=null;
+ if(old){master?.gain.setTargetAtTime(0,old.currentTime,.015);setTimeout(()=>old.close(),95)}
+ master=null;drums=null;msg.textContent='';draw();
+}
+async function start(){
+ stop();const list=catalog[mode];if(!list.length){msg.textContent='Musikken kommer snart.';return}
+ const token=run;
+ try{
+ a=new AudioContext();draw();await a.resume();if(token!==run)return;
+ initNoise();master=a.createGain();master.gain.value=.22;master.connect(a.createDynamicsCompressor()).connect(a.destination);
+ drums=a.createGain();drums.gain.value=enabled?1:0;drums.connect(master);
+ channels=Object.create(null);beds={};
+ function channel(id){
+  if(!channels[id]){
+   const bus=channels[id]=a.createGain();
+   bus.connect(['beat','kick','snare','hat','perc','drums'].includes(id)?drums:master);
+   if(['air','flow'].includes(id))beds[id]=bus;
+  }
+  return channels[id]
+ }
+ channel('kick');
+ let index=0,cursor=0,origin=a.currentTime+.08;
+ function pump(){
+  if(token!==run)return;
+  try{
+   let song=list[index],now=a.currentTime;
+   if(now>=origin+song.length){
+    origin+=song.length;cursor=0;index=(index+1)%list.length;song=list[index];
+   }
+   msg.textContent=song.title;
+   while(cursor<song.events.length&&origin+song.events[cursor][0]<now+.35){
+    const [at,id,...args]=song.events[cursor++],t=origin+at;
+    if(t<now-.05)continue;
+    if(id===':kick')low(t,...args);
+    else {const [wave,f,d,v,cut,attack,send,pan,end,gap,sustain,shape]=args;
+     play(wave,f,t,d,v,cut,attack,send,pan,end,channel(id),gap,sustain,shape)}
+   }
+  }catch{stop();msg.textContent='Kunne ikke lese opptaket.'}
+ }
+ timer=setInterval(pump,50);pump()
+ }catch{if(token===run){stop();msg.textContent='Kunne ikke starte lyd.'}}
+}
+toggle.onclick=()=>a?stop():start();
+beats.onclick=()=>{enabled=!enabled;if(drums)drums.gain.setTargetAtTime(enabled?1:0,a.currentTime,.012);draw()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ if(mode===b.dataset.id)return;
+ const playing=!!a;mode=b.dataset.id;msg.textContent='Musikken kommer snart.';draw();if(playing)start();
+});
+window.addEventListener('pagehide',stop);draw();
+})();</script></html>
+
