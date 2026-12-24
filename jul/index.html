@@ -39,7 +39,27 @@ nav [aria-pressed=true]{background:#ffdfad;color:#10241e}
 <rect x="4" y="13" width="24" height="16" rx="2.5" fill="#bd403d"/>
 <rect x="2" y="10" width="28" height="6" rx="1.6" fill="#f17058"/>
 <path d="M13.8 10H18.2V29H13.8Z" fill="#ffda91"/></svg><span id="voice" aria-live="polite">NU piano</span></button></div>
-<small>ØYVIND BLIKSTAD</small></main>
+<footer style="text-align:center"><small>ØYVIND BLIKSTAD</small><div hidden id="jul-count" style="margin-top:6px;font-size:12px;color:#b0c6b9;font-variant-numeric:tabular-nums"></div></footer><script>(()=>{
+const el=document.getElementById('jul-count'),key='jul-visit-v1';
+async function showVisits(){
+if(document.hidden)return;
+document.removeEventListener('visibilitychange',showVisits);
+let last=0;
+try{last=Number(sessionStorage.getItem(key))}catch{}
+const fresh=!last||Date.now()-last>=1800000;
+try{
+const r=await fetch('/jul/besok',{method:fresh?'POST':'GET',headers:{'X-Jul':'1'},credentials:'omit',cache:'no-store',redirect:'error'});
+if(!r.ok)return;
+const {count}=await r.json();
+if(!Number.isSafeInteger(count)||count<0)return;
+el.textContent='Antall julebesøk: '+count.toLocaleString('nb-NO');
+el.hidden=false;
+sessionStorage.setItem(key,String(Date.now()));
+}catch{}
+}
+document.addEventListener('visibilitychange',showVisits);
+showVisits();
+})();</script></main>
 <template id="options">Nu Drive
 
 <button id=stopBtn>Stop</button>
