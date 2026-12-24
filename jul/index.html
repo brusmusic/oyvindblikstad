@@ -6,6 +6,11 @@ nav [aria-pressed=true]{background:#ffdfad;color:#10241e}
 #beats:before{content:"";display:inline-block;border-radius:50%;background:#aaa;width:8px;height:8px;margin-right:10px}
 #beats[aria-pressed=true]:before{background:#ffdfad;box-shadow:0 0 10px #ffc580}
 @media(max-width:350px){nav button{padding:0 10px}}
+#toggle{white-space:nowrap;padding:0;font-size:clamp(25px,min(5.6vh,10vw),50px)}
+@media (prefers-reduced-motion:no-preference){
+ #toggle[aria-pressed=true]{animation:julelys 3.6s ease-in-out infinite}
+ @keyframes julelys{0%,100%{box-shadow:0 0 54px #ffb44255;filter:brightness(1)}50%{box-shadow:0 0 104px #ffb44292;filter:brightness(1.1)}}
+}
 </style>
 <main><header>nu<span>.</span></header><div class="star" aria-hidden="true">✧</div>
 <button id="toggle" aria-pressed="false">Jul på</button>
@@ -17,7 +22,7 @@ nav [aria-pressed=true]{background:#ffdfad;color:#10241e}
 const el=id=>document.getElementById(id),toggle=el('toggle'),beats=el('beats'),msg=el('msg');
 let a,noise,channels,beds,liteAudio=false,drums,master,mode='lofi',enabled=true,timer,run=0;
 function draw(){
- toggle.textContent=a?'Jul av':'Jul på';toggle.setAttribute('aria-pressed',String(!!a));
+ toggle.textContent=a?'God jul':'Jul på';toggle.setAttribute('aria-label',a?'God jul – stopp musikken':'Jul på');toggle.setAttribute('aria-pressed',String(!!a));
  beats.textContent=enabled?'Beats på':'Beats av';beats.setAttribute('aria-pressed',String(enabled));
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.id)));
 }
