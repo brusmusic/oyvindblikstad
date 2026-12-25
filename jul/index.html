@@ -1042,8 +1042,8 @@ const carols=[
  'I c4G3A1G2F2|I E3F1G4c2c2|V B3c1d4c2B2|I c4c4R4|I c4G3A1G2F2|I E3F1G4c2c2|V B3c1d4c2B2|I c4c4R2B2|I c3e1d6B2|I c3e1d6B2|I c3e1d4B3A1|V B3A1G4R4|I c4G3A1G2F2|I E3F1G4c2c2|V B3c1d4c2B2|I c4c4R4'],
  ['Glade jul','Franz Xaver Gruber · Stille Nacht, 1818 · The Lutheran Hymnary 1913, 178',
  'I G3A1G2E6|I G3A1G2E6|V d4d2B6|I c4c2G6|IV A4A2c3B1A2|I G3A1G2E6|IV A4A2c3B1A2|I G3A1G2E6|V d4d2f3d1B2|I c6e6|I c3G1E2G3F1D2|I C12'],
- ['Jeg er så glad hver julekveld','Peder Knudsen · 1859 · first phrase',
- 'I g1C2C1E2D2|I C2b1C1D2g2|V D2E1F1E2D2|I C8'],
+ ['Jeg er så glad hver julekveld','Peder Knudsen · Evangeliske toner, 1922, nr. 55, s. 43',
+ 'V R10g2|I C4C2E3D1C2|V b4C2D4g2|V D4E2F3E1D2|I E10g2|I C4C2E3D1C2|ii b4a2F4D2|V C4C2b3a1b2|I C10R2'],
  ['Deilig er jorden','Schlesische Volkslieder, 1842 · The Lutheran Hymnary, 1913, no. 576 · full verse',
  'I C2C1C1|V D2b2|I C4|I E2E1E1|V F1D1E2|I G2c1A1|IV G2F1E1|IV F2E2|V D2b2|I G2A1G1|I G2E1F1|IV F2G1F1|V F1D1E1E1|I E1E1G1F1|V E2D2|I C4'],
  ['O helga natt','Adolphe Adam · Cantique de Noël · Oliver Ditson, 1905 · opening and refrain',
@@ -1058,7 +1058,7 @@ const carols=[
  let p=0
  return {degree:{I:0,III:2,ii:1,iii:2,IV:3,V:4,vi:5}[ch],notes:list.map(([,letter,len])=>{
  let start=p;p+=Number(len)
- return {rest:letter==="R",at:4*start/total,len:4*Number(len)/total,note:({g:-3,b:-1,C:0,D:1,E:2,F:3,G:4,A:5,B:6,c:7,d:8,e:9,f:10})[letter]}
+ return {rest:letter==="R",at:4*start/total,len:4*Number(len)/total,note:({g:-3,a:-2,b:-1,C:0,D:1,E:2,F:3,G:4,A:5,B:6,c:7,d:8,e:9,f:10})[letter]}
  })}
 })}))
 let festive=false,carolIndex=0
