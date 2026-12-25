@@ -1032,6 +1032,8 @@ function beatLead(m,u,dur,gain,bar,other){
 
 // Public-domain themes. Each group is one bar, scaled to the current four-beat groove.
 const carols=[
+ ['Du grønne, glitrende tre','C.E.F. Weyse · Danmarks Melodibog I (1895), nr. 44, s. 48',
+ 'V R10g2|I E4C2F3E1D2|I G3A1G2E4C2|IV A4G2G3F1E2|V D4a2C2b2g2|I E4C2F3E1D2|I G4E2D4G2|V A4C2b2D2G2|I G2B1A1A2G2g2|V b4C2E2D2C#2|ii D4E2G2F2D2|I E4E2E3F1E2|IV E4F2A2G2F2|I E6D6|I G10C2|V E6D6|I C10R2'],
  ['Det kimer nå til julefest','C. Balle · Christian Hymns, 1898, nr. 300, s. 159',
  'IV R4F1G1|IV A4A2|IV A4A2|I c3d1c2|IV A4A2|ii B4G2|IV A4F1G1|V A3B1A2|I G4G2|V G2A2B2|IV A4A2|V G2A2B2|IV A4c2|IV f4A2|ii G3A1B2|V F4G1F1|I F6'],
  ['Jeg synger julekvad','In dulci jubilo · Bramley & Stainer, Christmas Carols New and Old, 1871, nr. 8',
@@ -1053,12 +1055,12 @@ const carols=[
  ['Bjelleklang','James Lord Pierpont · The One Horse Open Sleigh, 1857 · refrain',
  'I E1E1E2E1E1E2|I E1G1C1D1E4|IV F1F1F1F1F1E1E1E1|V E1D1D1E1D2G2|I E1E1E2E1E1E2|I E1G1C1D1E4|IV F1F1F1F1F1E1E1E1|V G1G1F1D1|I C4']
 ].map(([name,source,text])=>({name,source,bars:text.split('|').map(row=>{
- const [ch,notes]=row.split(' '),list=[...notes.matchAll(/([A-Ga-gR])(\d+)/g)]
+ const [ch,notes]=row.split(' '),list=[...notes.matchAll(/([A-Ga-gR]#?)(\d+)/g)]
  const total=list.reduce((s,m)=>s+Number(m[2]),0)
  let p=0
  return {degree:{I:0,III:2,ii:1,iii:2,IV:3,V:4,vi:5}[ch],notes:list.map(([,letter,len])=>{
  let start=p;p+=Number(len)
- return {rest:letter==="R",at:4*start/total,len:4*Number(len)/total,note:({g:-3,a:-2,b:-1,C:0,D:1,E:2,F:3,G:4,A:5,B:6,c:7,d:8,e:9,f:10})[letter]}
+ return {rest:letter==="R",at:4*start/total,len:4*Number(len)/total,sharp:letter.endsWith("#"),note:({g:-3,a:-2,b:-1,C:0,D:1,E:2,F:3,G:4,A:5,B:6,c:7,d:8,e:9,f:10})[letter[0]]}
  })}
 })}))
 let festive=false,carolIndex=0
@@ -1261,7 +1263,7 @@ function albumBeat(t){
   for(const event of sheet.notes){
    if(event.rest||Math.floor(event.at)!==beat)continue
    let time=t+(event.at-beat)*d
-   let m=60+pitch(event.note)+(modeName==='Minor'&&event.note===-1?1:0),v=level('lead')*.106
+   let m=60+pitch(event.note)+(event.sharp?1:0)+(modeName==='Minor'&&event.note===-1?1:0),v=level('lead')*.106
    beatLead(m,time,event.len*d*(passage===1?.42:.93),v,passage===1?4:0,false)
    if(passage===1&&event.len>=1)beatLead(m-12,time+d*.5,event.len*d*.34,v*.57,4,true)
   }
