@@ -1032,6 +1032,10 @@ function beatLead(m,u,dur,gain,bar,other){
 
 // Public-domain themes. Each group is one bar, scaled to the current four-beat groove.
 const carols=[
+ ['Det kimer nå til julefest','C. Balle · Christian Hymns, 1898, nr. 300, s. 159',
+ 'IV R4F1G1|IV A4A2|IV A4A2|I c3d1c2|IV A4A2|ii B4G2|IV A4F1G1|V A3B1A2|I G4G2|V G2A2B2|IV A4A2|V G2A2B2|IV A4c2|IV f4A2|ii G3A1B2|V F4G1F1|I F6'],
+ ['Jeg synger julekvad','In dulci jubilo · Bramley & Stainer, Christmas Carols New and Old, 1871, nr. 8',
+ 'I R5C1|I C2C1E2F1|I G2A1G2G1|I C2C1E2F1|I G2A1G3|V G2A1G2F1|I E2C1C3|I C3C3|V D2D1E2D1|I C2D1E3|I G2A1G2F1|IV E2D1C2C1|V D2D1E2D1|I C2D1E3|vi A2A1B2B1|I c3G3|V E2E1D2D1|I C6'],
  ['Mitt hjerte alltid vanker','Swedish variant · Oväntad bröllopsgäst I · Geijer & Afzelius, Svenska Folkvisor, 1880, no. 25, pp. 46–47',
  'I R6C2|I C2G2G1F1E1D1|I C4b3C1|IV E2E2F2F2|V G4R2C2|I C2G2G1F1E1D1|I C4b3C1|IV E2E2F2F2|V G4R2G2|III G3B1B3G1|IV G3E1E3G1|IV G2F2F3E1|V D4R2D2|I E3E1F2F2|III G3G1C3D1|IV E2E2D2D2|I C6R2'],
  ['Hei, tomtegubber','Hej, tomtegubbar · Fredrik Eggeling, Nu är det jul igen, no. 73 · Swedish dance tune, 1889',
@@ -1335,7 +1339,7 @@ await a.resume();out=a.createGain();out.gain.value=.68;let grit=a.createWaveShap
 $('funk').value=100;$('funk').oninput();
 $('leadVoice').selectedIndex=1;
 $('rotateBand').checked=false;
-carolIndex=carols.findIndex(x=>x.name==='Glade jul');
+carolIndex=Math.floor(Math.random()*carols.length);
 $('genre-lofi').onclick();holidayMode(true);
 const controller={
  genre(id){$('genre-'+id).onclick()},
