@@ -27,6 +27,8 @@ nav [aria-pressed=true]{background:#ffdfad;color:#10241e}
 #voice{font-size:14px}
 @media(prefers-reduced-motion:no-preference){#gift:active svg{transform:rotate(-13deg) scale(1.15)}#gift svg{transition:transform .15s}}
 @media(max-height:700px){main{padding-block:10px}.skip{margin:4px auto}.star{font-size:38px}#toggle{width:min(50vw,28vh)}}
+#jazz{display:grid;justify-items:center;gap:2px;padding:3px 6px;font-size:11px;color:#ffdfad;min-width:44px}#jazz svg{width:24px;fill:none}#jazz[aria-pressed=true] svg{fill:currentColor;filter:drop-shadow(0 0 6px #ffc580aa)}
+@media(max-width:380px){.extras{gap:4px}.extras #beats,.extras #gift{min-width:0;padding:0 8px;font-size:14px}}
 </style>
 <main><header>nu<span>.</span></header><div class="star" aria-hidden="true">✧</div>
 <button id="toggle" aria-pressed="false">Jul på</button>
@@ -34,6 +36,7 @@ nav [aria-pressed=true]{background:#ffdfad;color:#10241e}
 <p role="status" id="msg"></p>
 <nav aria-label="Sjanger"><button data-id="lofi" aria-pressed="true">Lo-fi</button><button data-id="bal" aria-pressed="false">Balearic</button><button data-id="chill" aria-pressed="false">Chillstep</button></nav>
 <div class="extras"><button id="beats" aria-pressed="true">Beats på</button>
+<button id="jazz" aria-pressed="false" aria-label="Jazzmodus" title="Jazzmodus"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M14 3 26 23H2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Jazz</button>
 <button id="gift" title="Bytt melodilyd"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none">
 <path d="M16 11C2 11 4 1 10 4Q14 6 16 11C30 11 28 1 22 4Q18 6 16 11" stroke="#ffda91" stroke-width="2.3"/>
 <rect x="4" y="13" width="24" height="16" rx="2.5" fill="#bd403d"/>
@@ -1122,6 +1125,46 @@ function newRecord(){
  $('trackProgress').max=record.bars*4
 }
 let arcPlan=null,arcIndex=-1,arcEnd=0,opening=null
+let jazzWanted=false;
+function jazzBar(r,page,bar,pitch,minor){
+ const pos=bar%page.length, sheet=page[pos], degree=sheet.degree;
+ const pass=Math.floor(bar/page.length), end=pos===page.length-1;
+ const pc=n=>((n%12)+12)%12, root=pitch(degree);
+ const next=pitch(page[(pos+1)%page.length].degree);
+ const rel=i=>pitch(degree+i)-root;
+ const melody=sheet.notes.filter(e=>!e.rest&&e.len>=.9).map(e=>pc(pitch(e.note)+(e.sharp?1:0)+(minor&&e.note===-1?1:0)-root));
+ const third=rel(2), fifth=rel(4), seventh=rel(6);
+ // Keep sustained melody notes clear of upper extensions.
+ let intervals;
+ if(fifth===6)intervals=[3,6,10,17];
+ else if(degree===4&&(!minor||!melody.includes(3))){
+   intervals=[melody.includes(5)?5:4,10,minor?13:14,minor?19:21];
+ }else if(third===4){
+   intervals=[4,pass===1&&!melody.includes(0)&&!end?11:9,14,degree===3&&pass===1?18:19];
+ }else intervals=[3,7,10,rel(8)===14?14:17];
+ const safe=n=>!melody.some(m=>pc(m-n)===1||pc(n-m)===1);
+ const choices=[...intervals,7,0,rel(8),rel(10),rel(12),seventh,third];
+ const tones=[];
+ for(const n of [...choices.filter(safe),...intervals]){
+   if(!tones.includes(pc(n)))tones.push(pc(n));
+   if(tones.length===4)break;
+ }
+ const prev=r.jazz?.notes||[50,54,59,63];
+ let notes,best=Infinity;
+ for(let low=45;low<=57;low++){
+   const v=tones.map(n=>low+pc(root+n-low)).sort((a,b)=>a-b);
+   const cost=v.reduce((s,n,i)=>s+Math.abs(n-prev[i])+.32*Math.abs(n-[50,54,59,63][i]),0);
+   if(cost<best){notes=v;best=cost}
+ }
+ const base=32+pc(root-32), target=32+pc(next-32);
+ const near=(n,ref)=>ref+pc(n-ref+5)-5;
+ const bound=n=>n<29?n+12:n>48?n-12:n;
+ const step=bound(near(root+third,base)), middle=bound(near(root+fifth,Math.round((base+target)/2)));
+ const approach=target+(middle>target?1:-1);
+ const walk=pass===1||pass===2&&pos%4===3;
+ const line=end?[base,base,base,base]:walk?[base,step,middle,approach]:[base,base,middle,approach];
+ return {notes,line,walk,end};
+}
 function albumBeat(t){
  if(arcPlan){
   if(!record)newRecord()
@@ -1167,6 +1210,12 @@ function albumBeat(t){
  let drive=gesture.on&&performance.now()-gesture.at<1000?gesture.force:0
  let bass=29+(pitch(degree)+7)%12
  let tone=i=>48+pitch(degree+i)-(pitch(degree)>12?12:0)
+ if(!beat)r.jazz=sheet&&jazzWanted?jazzBar(r,page,bar,pitch,modeName==='Minor'):null;
+ const jazz=r.jazz;
+ if(jazz){
+   bass=jazz.line[beat===3&&!jazz.walk&&bar%2===0?2:beat];
+   tone=z=>jazz.notes[Math.floor(z/2)%4]+12*Math.floor(z/8);
+ }
  key=(r.root+12)%12;albumDrive=Math.min(1,drive+.42*rise+.34*power);evolve(t,d,false)
  dustBus.gain.setTargetAtTime(level('dust')*.56,t,.12)
  brownBus.gain.setTargetAtTime(level('brown')*(styleId()==='lofi'?0.5:1)*(.31+.21*rise),t,.11)
@@ -1213,11 +1262,15 @@ function albumBeat(t){
  repeat.gain.setTargetAtTime(level('delay')*.73,t,.1)
  echo.delayTime.setTargetAtTime(.75*d,t,.2)
  if(!beat&&!(bare&&coda)){
-  for(let z of [0,2,4,section%2?6:8])for(let side of (liteAudio?[0]:[-1,1]))
+  for(let z of [0,2,4,jazz||section%2?6:8])for(let side of (liteAudio?[0]:[-1,1]))
    play('triangle',hz(tone(z))*(1+side*.0027),t,(sheet?3.98:7)*d,.037,740+760*rise+2000*drive,2*d,0,side*.66,0,beds.flow)
   play('noise',0,t,8*d,.026,850+900*rise,3*d,0,.4,0,beds.air)
  }
- if(!silentBeat&&beat===2&&bar%4===2)for(let z of [2,4,7])sound('stab','sawtooth',hz(tone(z)),t,2*d,.078*level('pad'),680+1100*rise,.09,.3)
+ if(jazz&&!silentBeat&&(beat===0||beat===2&&jazz.walk&&!jazz.end)){
+  const start=t+(beat?.55:.025)*d;
+  jazz.notes.forEach((m,i)=>sound('pad','triangle',hz(m),start+i*.009,d*(beat?.78:1.6),level('pad')*(beat?.063:.095),1550,.012,.18,(i-1.5)*.13))
+ }
+ if(!jazz&&!silentBeat&&beat===2&&bar%4===2)for(let z of [2,4,7])sound('stab','sawtooth',hz(tone(z)),t,2*d,.078*level('pad'),680+1100*rise,.09,.3)
  sub.frequency.setTargetAtTime(hz(bass),t,.009)
  grain.frequency.setTargetAtTime(hz(bass+12),t,.012)
  lp.frequency.setTargetAtTime(155+power*490+rise*200,t,.08)
@@ -1236,10 +1289,16 @@ function albumBeat(t){
    if(j===3)sound('snare','noise',0,u,.21,.22*level('snare'),2450,.004,.13)
    grain.frequency.setTargetAtTime(hz(bass+(j<2?24:19)),u,.012)
   }
-  if(!silentBeat&&!turn)funky(i,u,d,bar,bass,[tone(0),tone(2),tone(4)],power)
+  if(!jazz&&!silentBeat&&!turn)funky(i,u,d,bar,bass,[tone(0),tone(2),tone(4)],power)
   if(!silentBeat&&(turn||power>.26||i===0||i===8&&$('preMode').selectedIndex===2))drumStep(i,u,d,turn?.86:power,bar%16===15,level('beat')*(turn?.84:power))
   gate.gain.setTargetAtTime(j===0?1-level('depth')*power:1,u,.035)
-  if(!silentBeat&&(turn?j!==1:r.bass.includes(i)||power>.8&&i===15)){
+  if(!silentBeat&&jazz){
+   const hit=j===0&&(beat===0||!jazz.end&&(jazz.walk||beat===2||beat===3&&bar%2===1));
+   if(hit){
+    amp.gain.setTargetAtTime(level('bass')*(beat?.28:.35),u,.012);
+    amp.gain.setTargetAtTime(0,u+d*(jazz.walk?.67:.81),.048)
+   }
+  }else if(!silentBeat&&(turn?j!==1:r.bass.includes(i)||power>.8&&i===15)){
    amp.gain.setTargetAtTime(level('bass')*(.3+.23*power),u,.009)
    amp.gain.setTargetAtTime(0,u+d*.19,.04)
   }
@@ -1369,6 +1428,11 @@ button.onclick=async()=>{
  try{await controller.start();active=true;paintJulUI()}
  catch(e){console.error(e);controller.stop();active=false;paintJulUI();report.textContent='Kunne ikke starte lyd. Prøv igjen.'}
  finally{button.disabled=false}
+};
+const jazzButton=document.getElementById('jazz');
+jazzButton.onclick=()=>{
+ jazzWanted=!jazzWanted;
+ jazzButton.setAttribute('aria-pressed',String(jazzWanted));
 };
 beatButton.onclick=()=>{
  enabled=!enabled;controller.beat(enabled);
